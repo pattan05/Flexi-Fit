@@ -1,0 +1,1567 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FlexiFit | Coach Terminal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+  <script src="db.js"></script>
+  <style>
+    :root {
+      --theme-yellow: #FFCE00;
+      --theme-dark: #0A0A0A;
+      --theme-black: #000000;
+      --card-bg: #111111;
+      --card-inner: #161616;
+      --border-color: #222222;
+      --border-highlight: rgba(255, 206, 0, 0.35);
+      --text-main: #FFFFFF;
+      --text-muted: #8892B0;
+      --emerald-green: #00E676;
+      --soft-red: #FF5252;
+      --font-heading: 'Bebas Neue', sans-serif;
+      --font-body: 'Outfit', sans-serif;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      background-color: var(--theme-black);
+      color: var(--text-main);
+      font-family: var(--font-body);
+      min-height: 100vh;
+      overflow-x: hidden;
+      padding-top: 60px;
+    }
+
+    /* Top Navigation Taskbar */
+    .trainer-navbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 60px;
+      background: rgba(10, 10, 10, 0.96);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 1.5rem;
+      z-index: 1000;
+    }
+
+    .brand-wrap {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand-logo {
+      font-family: var(--font-heading);
+      font-size: 1.6rem;
+      color: #FFF;
+      text-decoration: none;
+      letter-spacing: 1.5px;
+    }
+    .brand-logo span { color: var(--theme-yellow); }
+    .badge-coach-tag {
+      background: rgba(255, 206, 0, 0.15);
+      color: var(--theme-yellow);
+      border: 1px solid var(--theme-yellow);
+      font-size: 0.65rem;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 4px;
+      letter-spacing: 1px;
+    }
+
+    /* Tab Controls */
+    .trainer-tab-nav {
+      display: flex;
+      background: #141414;
+      border: 1px solid var(--border-color);
+      border-radius: 50px;
+      padding: 4px;
+      gap: 4px;
+    }
+    .trainer-tab-btn {
+      background: transparent;
+      border: none;
+      color: #888;
+      font-family: var(--font-body);
+      font-weight: 700;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      padding: 6px 16px;
+      border-radius: 30px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .trainer-tab-btn:hover { color: #FFF; }
+    .trainer-tab-btn.active {
+      background: var(--theme-yellow);
+      color: #000;
+      box-shadow: 0 2px 10px rgba(255, 206, 0, 0.3);
+    }
+
+    .nav-coach-profile {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .coach-avatar-circle {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: var(--theme-yellow);
+      color: #000;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.95rem;
+      letter-spacing: -0.5px;
+    }
+    .profile-avatar-chip {
+      border-radius: 50%;
+      background: var(--theme-yellow);
+      color: #000;
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      letter-spacing: -0.5px;
+      flex-shrink: 0;
+    }
+    .link-role-switch {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: #AAA;
+      text-decoration: none;
+      border: 1px solid #333;
+      padding: 5px 12px;
+      border-radius: 4px;
+      transition: all 0.2s;
+    }
+    .link-role-switch:hover {
+      border-color: var(--theme-yellow);
+      color: var(--theme-yellow);
+    }
+
+    /* Layout & Viewport Sizing (Zero excessive scroll) */
+    .trainer-container {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 1.2rem 1.5rem 2rem 1.5rem;
+    }
+
+    .tab-section {
+      display: none;
+      animation: fadeIn 0.25s ease-out;
+    }
+    .tab-section.active { display: block; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* 4-Stat Cards Row */
+    .stats-row-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1rem;
+      margin-bottom: 1.2rem;
+    }
+    @media (max-width: 900px) {
+      .stats-row-4 { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 500px) {
+      .stats-row-4 { grid-template-columns: 1fr; }
+    }
+
+    .stat-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 1.1rem 1.2rem;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .stat-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; width: 3px; height: 100%;
+      background: var(--border-color);
+    }
+    .stat-card.gold::before { background: var(--theme-yellow); }
+    .stat-card.emerald::before { background: var(--emerald-green); }
+    .stat-card.red::before { background: var(--soft-red); }
+    .stat-card.purple::before { background: #B388FF; }
+
+    .stat-title {
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+    .stat-value {
+      font-family: var(--font-heading);
+      font-size: 2.2rem;
+      color: #FFF;
+      line-height: 1.1;
+      margin: 4px 0;
+    }
+    .stat-subtext {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: #777;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .subtext-up { color: var(--emerald-green); }
+    .subtext-alert { color: var(--soft-red); }
+
+    /* Panels */
+    .trainer-panel {
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 1.2rem;
+      display: flex;
+      flex-direction: column;
+      margin-bottom: 1.2rem;
+    }
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 0.8rem;
+      margin-bottom: 1rem;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+    .panel-title {
+      font-family: var(--font-heading);
+      font-size: 1.35rem;
+      color: #FFF;
+      letter-spacing: 1px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .panel-badge {
+      font-size: 0.68rem;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 4px;
+      text-transform: uppercase;
+    }
+
+    /* 7-Day Completion Tracker Styles */
+    .tracker-7day-wrap {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .tracker-dot {
+      width: 22px;
+      height: 22px;
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.65rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      cursor: default;
+    }
+    .dot-done {
+      background: rgba(0, 230, 118, 0.2);
+      color: var(--emerald-green);
+      border: 1px solid var(--emerald-green);
+    }
+    .dot-missed {
+      background: rgba(255, 82, 82, 0.18);
+      color: var(--soft-red);
+      border: 1px solid var(--soft-red);
+    }
+    .dot-today {
+      background: rgba(255, 206, 0, 0.2);
+      color: var(--theme-yellow);
+      border: 1px solid var(--theme-yellow);
+      animation: pulseToday 2s infinite ease-in-out;
+    }
+    @keyframes pulseToday {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(255, 206, 0, 0.4); }
+      50% { box-shadow: 0 0 8px rgba(255, 206, 0, 0.7); }
+    }
+    .dot-rest {
+      background: #1C1C1C;
+      color: #666;
+      border: 1px solid #282828;
+    }
+
+    /* Compact Scrollable Tables */
+    .table-responsive {
+      width: 100%;
+      overflow-x: auto;
+      max-height: 440px;
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      background: #080808;
+    }
+    .table-compact {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.78rem;
+    }
+    .table-compact th {
+      background: #141414;
+      color: var(--text-muted);
+      font-weight: 800;
+      text-transform: uppercase;
+      font-size: 0.68rem;
+      letter-spacing: 0.8px;
+      padding: 9px 12px;
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      border-bottom: 1px solid var(--border-color);
+    }
+    .table-compact td {
+      padding: 9px 12px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+      color: #CCC;
+    }
+    .table-compact tr:hover { background: rgba(255, 255, 255, 0.02); }
+
+    /* Action Buttons */
+    .btn-sm-action {
+      background: #202020;
+      border: 1px solid #383838;
+      color: #DDD;
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .btn-sm-action:hover {
+      background: var(--theme-yellow);
+      color: #000;
+      border-color: var(--theme-yellow);
+    }
+
+    /* Split Screen Video Review Inbox */
+    .video-review-split {
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      gap: 1.2rem;
+      height: 580px;
+    }
+    @media (max-width: 992px) {
+      .video-review-split { grid-template-columns: 1fr; height: auto; }
+    }
+
+    /* Left Video Queue List */
+    .video-queue-list {
+      background: #0B0B0B;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 0.8rem;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      overflow-y: auto;
+    }
+    .video-queue-item {
+      background: #131313;
+      border: 1px solid #222;
+      border-radius: 6px;
+      padding: 0.8rem;
+      cursor: pointer;
+      transition: all 0.2s;
+      position: relative;
+    }
+    .video-queue-item:hover {
+      border-color: var(--theme-yellow);
+      background: #181818;
+    }
+    .video-queue-item.active {
+      border-color: var(--theme-yellow);
+      background: rgba(255, 206, 0, 0.05);
+      border-left: 3px solid var(--theme-yellow);
+    }
+    .queue-title {
+      font-size: 0.86rem;
+      font-weight: 800;
+      color: #FFF;
+      margin-bottom: 2px;
+    }
+    .queue-client {
+      font-size: 0.72rem;
+      color: var(--theme-yellow);
+      font-weight: 700;
+    }
+    .queue-meta {
+      font-size: 0.68rem;
+      color: #777;
+      margin-top: 4px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    /* Right Player & Notes Console */
+    .video-player-console {
+      background: #0B0B0B;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      overflow-y: auto;
+    }
+    .player-screen {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #000;
+      border-radius: 6px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      position: relative;
+    }
+
+    /* Timestamp Input Bar */
+    .timestamp-input-bar {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      background: #141414;
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      padding: 8px;
+    }
+    .timestamp-pill {
+      background: rgba(255, 206, 0, 0.15);
+      color: var(--theme-yellow);
+      border: 1px solid var(--theme-yellow);
+      font-family: monospace;
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 4px 8px;
+      border-radius: 4px;
+      white-space: nowrap;
+    }
+    .note-text-input {
+      flex: 1;
+      padding: 6px 10px;
+      background: #080808;
+      border: 1px solid var(--border-color);
+      color: #FFF;
+      font-size: 0.8rem;
+      border-radius: 4px;
+      outline: none;
+    }
+    .btn-add-note {
+      background: var(--theme-yellow);
+      color: #000;
+      border: none;
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 6px 12px;
+      border-radius: 4px;
+      cursor: pointer;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .btn-add-note:hover { background: #FFF; }
+
+    /* Interactive Notes Feed */
+    .notes-timeline-feed {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 140px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+    .timeline-note-item {
+      background: #141414;
+      border-left: 2px solid var(--theme-yellow);
+      padding: 6px 10px;
+      border-radius: 0 4px 4px 0;
+      font-size: 0.75rem;
+      color: #CCC;
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .note-time-btn {
+      color: var(--theme-yellow);
+      font-family: monospace;
+      font-weight: 800;
+      cursor: pointer;
+      text-decoration: underline;
+    }
+
+    /* Modal Styling */
+    .trainer-modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.9);
+      backdrop-filter: blur(8px);
+      z-index: 3000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+    }
+    .trainer-modal-overlay.active { display: flex; }
+    .trainer-modal-box {
+      background: #111;
+      border: 1px solid var(--border-highlight);
+      border-radius: 10px;
+      max-width: 620px;
+      width: 100%;
+      padding: 1.5rem;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.9);
+      position: relative;
+    }
+    .modal-close-btn {
+      position: absolute;
+      top: 1rem;
+      right: 1rem;
+      background: transparent;
+      border: none;
+      color: #888;
+      font-size: 1.2rem;
+      cursor: pointer;
+    }
+    .modal-close-btn:hover { color: #FFF; }
+  </style>
+</head>
+<body>
+
+  <!-- Top Navigation Taskbar -->
+  <header class="trainer-navbar">
+    <div class="brand-wrap">
+      <a href="index.html" class="brand-logo">FLEXI<span>FIT</span></a>
+      <span class="badge-coach-tag">COACH TERMINAL</span>
+    </div>
+
+    <!-- Main Tabs -->
+    <nav class="trainer-tab-nav" style="flex-wrap: wrap;">
+      <button class="trainer-tab-btn active" id="tab-btn-overview" onclick="switchTrainerTab('overview')">Overview</button>
+      <button class="trainer-tab-btn" id="tab-btn-clients" onclick="switchTrainerTab('clients')">Clients & Sessions Left</button>
+      <button class="trainer-tab-btn" id="tab-btn-requests" onclick="switchTrainerTab('requests')">Client Requests <span id="badge-open-requests" style="background:#FF5252; color:#FFF; font-size:0.65rem; padding:1px 6px; border-radius:10px; margin-left:4px;">1</span></button>
+      <button class="trainer-tab-btn" id="tab-btn-files" onclick="switchTrainerTab('files')">Files Vault</button>
+      <button class="trainer-tab-btn" id="tab-btn-inbox" onclick="switchTrainerTab('inbox')">Video Review Inbox</button>
+    </nav>
+
+    <!-- Coach Identity & Links -->
+    <div class="nav-coach-profile">
+      <div class="coach-avatar-circle" id="trainer-avatar-initials">VS</div>
+      <div style="font-size: 0.78rem; font-weight: 800; color: #FFF; line-height: 1.1;">
+        <span id="trainer-display-name">Coach Vikram Singh</span><br>
+        <span style="font-size: 0.65rem; color: var(--theme-yellow); font-weight: 600;">Hypertrophy Architecture</span>
+      </div>
+      <a href="auth.html" class="link-role-switch" style="border-color: #444; color: #AAA;" onclick="if(typeof FlexiDB!=='undefined'){FlexiDB.logoutUser(); return false;}">LOG OUT</a>
+    </div>
+  </header>
+
+  <main class="trainer-container">
+
+    <!-- =========================================================================
+         SECTION A: OVERVIEW
+         ========================================================================= -->
+    <section class="tab-section active" id="section-overview">
+      
+      <!-- Top Stats (4 Equal Cards) -->
+      <div class="stats-row-4">
+        <div class="stat-card gold">
+          <span class="stat-title">Total Active Clients</span>
+          <div class="stat-value" id="val-active-clients">18 Members</div>
+          <div class="stat-subtext"><span class="subtext-up">+3 new this month</span> across plans</div>
+        </div>
+        <div class="stat-card emerald">
+          <span class="stat-title">Avg Workout Completion %</span>
+          <div class="stat-value">88.4%</div>
+          <div class="stat-subtext"><span class="subtext-up">+4.2%</span> weekly adherence rate</div>
+        </div>
+        <div class="stat-card purple">
+          <span class="stat-title">Money Earned</span>
+          <div class="stat-value">₹1,42,500</div>
+          <div class="stat-subtext">Net after 15% platform cut</div>
+        </div>
+        <div class="stat-card red">
+          <span class="stat-title">New Videos to Review</span>
+          <div class="stat-value" id="val-videos-review-count">3 Submissions</div>
+          <div class="stat-subtext"><span class="subtext-alert">Form checks waiting</span></div>
+        </div>
+      </div>
+
+      <!-- Quick Schedule & Today's Appointments -->
+      <div class="trainer-panel">
+        <div class="panel-header">
+          <h3 class="panel-title">TODAY'S <span>APPOINTMENTS & SESSIONS LEFT</span></h3>
+          <span style="font-size: 0.72rem; color: var(--theme-yellow); font-weight: 800;" id="overview-appts-count">CHECK-INS SCHEDULED</span>
+        </div>
+
+        <div id="overview-appts-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 1rem;">
+          <!-- Rendered dynamically from FlexiDB -->
+        </div>
+      </div>
+
+      <!-- Recent Open Client Issues Preview in Overview -->
+      <div class="trainer-panel" style="margin-top: 1.2rem;">
+        <div class="panel-header">
+          <h3 class="panel-title">CLIENT REQUESTS <span>& ISSUES WAITING REVERT</span></h3>
+          <button class="btn-sm-action" onclick="switchTrainerTab('requests')">OPEN FULL INBOX &rarr;</button>
+        </div>
+        <div id="overview-requests-preview" style="display: flex; flex-direction: column; gap: 8px;">
+          <!-- Rendered dynamically -->
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================================
+         SECTION B: CLIENT LIST, SESSIONS LEFT & 7-DAY TRACKER
+         ========================================================================= -->
+    <section class="tab-section" id="section-clients">
+      <div class="trainer-panel">
+        <div class="panel-header" style="flex-wrap: wrap; gap: 10px;">
+          <div>
+            <h3 class="panel-title">ASSIGNED CLIENTS <span>& SESSIONS LEFT</span></h3>
+            <p style="font-size: 0.74rem; color: var(--text-muted); margin-top: 2px;">Live remaining sessions, plan tier, and weekly adherence for each member.</p>
+          </div>
+          <span style="font-size:0.72rem; font-weight:800; color:var(--theme-yellow);" id="roster-clients-count">0 ACTIVE CLIENTS</span>
+        </div>
+
+        <!-- Client List Table -->
+        <div class="table-responsive">
+          <table class="table-compact">
+            <thead>
+              <tr>
+                <th>Member Name</th>
+                <th>Goal & Focus</th>
+                <th>Plan Tier</th>
+                <th>Sessions Left</th>
+                <th>Weekly Adherence</th>
+                <th>7-Day Workout Tracker (M - S)</th>
+                <th style="text-align: right;">Quick Actions</th>
+              </tr>
+            </thead>
+            <tbody id="clients-tbody">
+              <!-- Rendered dynamically from FlexiDB -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================================
+         SECTION D: CLIENT REQUESTS & ISSUES INBOX (TRAINER REVERT ENGINE)
+         ========================================================================= -->
+    <section class="tab-section" id="section-requests">
+      <div class="trainer-panel">
+        <div class="panel-header" style="flex-wrap: wrap; gap: 10px;">
+          <div>
+            <h3 class="panel-title">CLIENT REQUESTS <span>& ISSUE RESOLUTION</span></h3>
+            <p style="font-size: 0.74rem; color: var(--text-muted); margin-top: 2px;">View client queries, injury/form issues, and schedule requests — revert directly back to the client.</p>
+          </div>
+          <div style="display:flex; gap:6px;">
+            <button type="button" class="btn-sm-action" onclick="setRequestFilter('all')" id="req-filter-all" style="border-color:var(--theme-yellow); color:var(--theme-yellow);">ALL</button>
+            <button type="button" class="btn-sm-action" onclick="setRequestFilter('open')" id="req-filter-open">OPEN / PENDING</button>
+            <button type="button" class="btn-sm-action" onclick="setRequestFilter('replied')" id="req-filter-replied">REVERTED / RESOLVED</button>
+          </div>
+        </div>
+
+        <div id="trainer-requests-list" style="display: flex; flex-direction: column; gap: 12px;">
+          <!-- Rendered dynamically from FlexiDB -->
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================================
+         SECTION E: COACHING FILES VAULT (CODE, DOCUMENTS, VIDEOS, PDFS)
+         ========================================================================= -->
+    <section class="tab-section" id="section-files">
+      <div style="display: grid; grid-template-columns: 360px 1fr; gap: 1.5rem; align-items: start;">
+        <div class="trainer-panel">
+          <div class="panel-header">
+            <h3 class="panel-title">SHARE FILE <span>TO CLIENT</span></h3>
+          </div>
+          <form onsubmit="handleTrainerFileUpload(event)" style="display:flex; flex-direction:column; gap:10px;">
+            <div>
+              <label style="display:block; font-size:0.7rem; font-weight:800; color:#AAA; margin-bottom:4px; text-transform:uppercase;">Target Member</label>
+              <select id="tr-file-client" style="width:100%; background:#080808; border:1px solid #333; color:#FFF; padding:8px; border-radius:4px; font-size:0.8rem;">
+                <option value="all">All Assigned Clients</option>
+              </select>
+            </div>
+            <div>
+              <label style="display:block; font-size:0.7rem; font-weight:800; color:#AAA; margin-bottom:4px; text-transform:uppercase;">File Title</label>
+              <input type="text" id="tr-file-title" placeholder="e.g. Squat Program or Macro Script" required style="width:100%; background:#080808; border:1px solid #333; color:#FFF; padding:8px; border-radius:4px; font-size:0.8rem;">
+            </div>
+            <div>
+              <label style="display:block; font-size:0.7rem; font-weight:800; color:#AAA; margin-bottom:4px; text-transform:uppercase;">Category</label>
+              <select id="tr-file-category" style="width:100%; background:#080808; border:1px solid #333; color:#FFF; padding:8px; border-radius:4px; font-size:0.8rem;">
+                <option value="Workout Protocol">Workout Protocol</option>
+                <option value="Code / Config">Code / Script</option>
+                <option value="Nutrition / PDF">Nutrition / PDF</option>
+                <option value="Form Feedback Clip">Form Feedback Clip</option>
+              </select>
+            </div>
+            <div>
+              <label style="display:block; font-size:0.7rem; font-weight:800; color:#AAA; margin-bottom:4px; text-transform:uppercase;">Choose File (Any Format / Code)</label>
+              <div style="border:2px dashed #333; padding:1rem; text-align:center; border-radius:6px; cursor:pointer; background:#080808;" onclick="document.getElementById('tr-file-input').click()">
+                <div id="tr-file-selected-lbl" style="font-size:0.76rem; color:#FFF; font-weight:700;">CLICK TO SELECT FILE</div>
+                <input type="file" id="tr-file-input" style="display:none;" onchange="handleTrainerFilePick(this)">
+              </div>
+            </div>
+            <button type="submit" class="btn-add-note" style="width:100%; padding:10px; font-size:0.78rem;">UPLOAD TO FILES VAULT</button>
+          </form>
+        </div>
+
+        <div class="trainer-panel">
+          <div class="panel-header">
+            <h3 class="panel-title">SHARED FILES <span>& CLIENT UPLOADS</span></h3>
+            <span style="font-size:0.72rem; color:var(--emerald-green); font-weight:800;" id="tr-files-count">0 FILES</span>
+          </div>
+          <div id="trainer-files-list" style="display:flex; flex-direction:column; gap:10px;">
+            <!-- Rendered dynamically from FlexiDB -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================================
+         SECTION C: VIDEO REVIEW INBOX
+         ========================================================================= -->
+    <section class="tab-section" id="section-inbox">
+      <div class="trainer-panel">
+        <div class="panel-header">
+          <div>
+            <h3 class="panel-title">VIDEO REVIEW <span>INBOX (LIFTING FORM CHECKS)</span></h3>
+            <p style="font-size: 0.74rem; color: var(--text-muted); margin-top: 2px;">Review client technique recordings and append time-stamped kinematic cues directly to their file.</p>
+          </div>
+          <span class="panel-badge" style="background: rgba(255,82,82,0.15); color: var(--soft-red);" id="badge-inbox-pending">3 Pending Reviews</span>
+        </div>
+
+        <!-- Split Screen Layout -->
+        <div class="video-review-split">
+          
+          <!-- Left: Video Queue List -->
+          <div class="video-queue-list" id="review-queue-list">
+            
+            <!-- Video 1 -->
+            <div class="video-queue-item active" id="q-item-1" onclick="loadReviewVideo(1)">
+              <div style="display:flex; align-items:center; gap:8px;">
+                <div class="profile-avatar-chip" style="width:32px; height:32px; font-size:0.75rem;">RS</div>
+                <div style="flex:1;">
+                  <div class="queue-title">Conventional Barbell Deadlift (140kg)</div>
+                  <div class="queue-client">Client: Rahul Sharma</div>
+                </div>
+              </div>
+              <div class="queue-meta" style="margin-top:6px;">
+                <span>Oct 04 @ 03:15 PM</span>
+                <span style="color: var(--soft-red); font-weight: 700;">Needs Review</span>
+              </div>
+            </div>
+
+            <!-- Video 2 -->
+            <div class="video-queue-item" id="q-item-2" onclick="loadReviewVideo(2)">
+              <div style="display:flex; align-items:center; gap:8px;">
+                <div class="profile-avatar-chip" style="width:32px; height:32px; font-size:0.75rem;">AP</div>
+                <div style="flex:1;">
+                  <div class="queue-title">Barbell Back Squat - Low Bar (105kg)</div>
+                  <div class="queue-client">Client: Ananya Patel</div>
+                </div>
+              </div>
+              <div class="queue-meta" style="margin-top:6px;">
+                <span>Oct 04 @ 01:20 PM</span>
+                <span style="color: var(--soft-red); font-weight: 700;">Needs Review</span>
+              </div>
+            </div>
+
+            <!-- Video 3 -->
+            <div class="video-queue-item" id="q-item-3" onclick="loadReviewVideo(3)">
+              <div style="display:flex; align-items:center; gap:8px;">
+                <div class="profile-avatar-chip" style="width:32px; height:32px; font-size:0.75rem;">SR</div>
+                <div style="flex:1;">
+                  <div class="queue-title">Standing Straight-Bar Military Press (50kg)</div>
+                  <div class="queue-client">Client: Siddharth Rao</div>
+                </div>
+              </div>
+              <div class="queue-meta" style="margin-top:6px;">
+                <span>Oct 03 @ 06:45 PM</span>
+                <span style="color: var(--soft-red); font-weight: 700;">Needs Review</span>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- Right: Video Player & Timestamp Console -->
+          <div class="video-player-console">
+            
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+              <div>
+                <h4 style="font-family: var(--font-heading); font-size: 1.4rem; color: #FFF;" id="review-current-title">Conventional Barbell Deadlift (140kg)</h4>
+                <div style="font-size: 0.72rem; color: var(--theme-yellow);" id="review-current-client">Submitted by Rahul Sharma • Heavy Pull Progression</div>
+              </div>
+              <div style="display: flex; gap: 8px;">
+                <button class="btn-sm-action" style="background: rgba(0,230,118,0.15); color: var(--emerald-green); border-color: var(--emerald-green);" onclick="submitVerdict('Approved')">Approve Technique</button>
+                <button class="btn-sm-action btn-sm-danger" onclick="submitVerdict('Correction Required')">Request Re-Record</button>
+              </div>
+            </div>
+
+            <!-- Embedded Video Player Screen -->
+            <div class="player-screen" id="review-player-screen">
+              <iframe id="review-iframe" src="https://www.youtube.com/embed/op9kVnSso6Q?autoplay=0&rel=0" width="100%" height="100%" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen style="border:none;"></iframe>
+            </div>
+
+            <!-- Time-stamped Note Input Bar (Clean Proper Timer) -->
+            <div class="timestamp-input-bar">
+              <div class="time-control-group" style="display:flex; align-items:center; gap:6px; background:#080808; border:1px solid #333; border-radius:4px; padding:4px 8px;">
+                <span style="font-size:0.68rem; color:#888; font-weight:800; letter-spacing:0.5px;">TIMESTAMP:</span>
+                <input type="text" id="input-note-time" value="00:14" style="width:48px; background:transparent; border:none; color:var(--theme-yellow); font-family:monospace; font-weight:800; font-size:0.85rem; text-align:center; outline:none;" title="Edit timestamp (MM:SS)">
+              </div>
+              <button type="button" class="btn-sm-action" onclick="pinCurrentVideoTime()" style="padding:6px 10px; font-size:0.7rem; font-weight:700; white-space:nowrap; border-color:#333; color:#BBB;" title="Sync current time">SYNC TIME</button>
+              <input type="text" class="note-text-input" id="input-coach-note" placeholder="Type coaching cue for this moment (e.g. 'Knees flared slightly on drive')...">
+              <button class="btn-add-note" onclick="handleAddTimestampNote()">ADD NOTE</button>
+            </div>
+
+            <!-- Interactive Notes Timeline -->
+            <div style="font-size: 0.68rem; font-weight: 800; color: #888; text-transform: uppercase; letter-spacing: 0.5px;">COACH TIMELINE ANNOTATIONS (CLICK TIME TO JUMP)</div>
+            <div class="notes-timeline-feed" id="review-notes-feed">
+              <div class="timeline-note-item">
+                <span class="note-time-btn" onclick="seekReviewVideo('00:04')">[00:04]</span>
+                <span>Solid lat engagement and mid-foot bar alignment prior to initiation.</span>
+              </div>
+              <div class="timeline-note-item">
+                <span class="note-time-btn" onclick="seekReviewVideo('00:12')">[00:12]</span>
+                <span>Hips rose slightly faster than chest on Rep 2. Maintain uniform torso angle.</span>
+              </div>
+            </div>
+
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Client Profile & Sessions Modal -->
+  <div class="trainer-modal-overlay" id="modal-client-profile">
+    <div class="trainer-modal-box">
+      <button class="modal-close-btn" onclick="closeTrainerModal('modal-client-profile')">✕</button>
+      <div id="modal-client-profile-body"></div>
+    </div>
+  </div>
+
+  <!-- Trainer Direct Revert / Message Modal -->
+  <div class="trainer-modal-overlay" id="modal-trainer-message">
+    <div class="trainer-modal-box">
+      <button class="modal-close-btn" onclick="closeTrainerModal('modal-trainer-message')">✕</button>
+      <h3 style="font-family:var(--font-heading); font-size:1.7rem; color:#FFF; margin-bottom:4px;">REVERT TO <span style="color:var(--theme-yellow);" id="msg-modal-client-name">CLIENT</span></h3>
+      <p style="font-size:0.76rem; color:#888; margin-bottom:1rem;">Send a direct coaching reply, fix, or update straight to this client's dashboard.</p>
+      <form onsubmit="handleDirectModalRevertSubmit(event)" style="display:flex; flex-direction:column; gap:10px;">
+        <input type="hidden" id="msg-modal-client-id">
+        <div>
+          <label style="display:block; font-size:0.68rem; font-weight:800; color:#AAA; margin-bottom:4px;">SUBJECT / TOPIC</label>
+          <input type="text" id="msg-modal-subject" required placeholder="e.g. Coaching Update / Issue Resolution" style="width:100%; background:#080808; border:1px solid #333; color:#FFF; padding:8px; border-radius:4px; font-size:0.82rem;">
+        </div>
+        <div>
+          <label style="display:block; font-size:0.68rem; font-weight:800; color:#AAA; margin-bottom:4px;">YOUR REPLY / INSTRUCTIONS</label>
+          <textarea id="msg-modal-body" rows="4" required placeholder="Write your feedback or solution for the client..." style="width:100%; background:#080808; border:1px solid #333; color:#FFF; padding:8px; border-radius:4px; font-size:0.82rem;"></textarea>
+        </div>
+        <button type="submit" class="btn-add-note" style="width:100%; padding:10px; font-size:0.8rem;">SEND REVERT TO CLIENT</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Trainer File & Code Preview Modal -->
+  <div class="trainer-modal-overlay" id="modal-tr-file-preview">
+    <div class="trainer-modal-box" style="max-width:780px;">
+      <button class="modal-close-btn" onclick="closeTrainerModal('modal-tr-file-preview')">✕</button>
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px; padding-right:28px;">
+        <div>
+          <span style="font-size:0.65rem; font-weight:800; color:var(--theme-yellow);" id="tr-prev-cat">FILE</span>
+          <h3 style="font-family:var(--font-heading); font-size:1.6rem; color:#FFF; margin:2px 0 0 0;" id="tr-prev-title">File Title</h3>
+          <div style="font-size:0.72rem; color:#888;" id="tr-prev-meta">meta</div>
+        </div>
+        <div style="display:flex; gap:8px;">
+          <button type="button" class="btn-sm-action" id="tr-btn-copy-code" style="display:none;" onclick="copyTrainerPreviewCode()">COPY CODE</button>
+          <button type="button" class="btn-add-note" id="tr-btn-download-file">DOWNLOAD FILE</button>
+        </div>
+      </div>
+      <div id="tr-prev-body" style="background:#050505; border:1px solid #222; border-radius:6px; padding:1rem; max-height:440px; overflow:auto;"></div>
+    </div>
+  </div>
+
+  <script>
+    let currentRequestFilter = 'all';
+    let pendingTrainerFile = null;
+
+    function getTrainerName() {
+      const auth = (typeof FlexiDB !== 'undefined') ? FlexiDB.getAuthUser() : null;
+      if (auth && auth.role === 'trainer' && auth.name) {
+        return auth.name.startsWith('Coach') ? auth.name : `Coach ${auth.name}`;
+      }
+      return 'Coach Vikram Singh';
+    }
+
+    function escapeHtmlTr(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function isTextOrCodeTr(fileName, mimeType) {
+      const ext = (fileName || '').split('.').pop().toLowerCase();
+      const codeExts = ['txt', 'md', 'csv', 'json', 'js', 'ts', 'jsx', 'tsx', 'py', 'html', 'css', 'sql', 'xml', 'yml', 'yaml', 'sh', 'bat', 'ps1', 'c', 'cpp', 'java'];
+      return (mimeType && mimeType.startsWith('text/')) || codeExts.includes(ext);
+    }
+
+    function formatSizeTr(bytes) {
+      if (!bytes) return '1 KB';
+      if (bytes < 1024) return `${bytes} B`;
+      if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`;
+      return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+    }
+
+    function closeTrainerModal(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.remove('active');
+    }
+
+    /* =========================================================================
+       TAB SWITCHING ENGINE
+       ========================================================================= */
+    function switchTrainerTab(tabKey) {
+      document.querySelectorAll('.trainer-tab-btn').forEach(btn => btn.classList.remove('active'));
+      document.querySelectorAll('.tab-section').forEach(sec => sec.classList.remove('active'));
+
+      const btn = document.getElementById(`tab-btn-${tabKey}`);
+      const sec = document.getElementById(`section-${tabKey}`);
+      if (btn && sec) {
+        btn.classList.add('active');
+        sec.classList.add('active');
+      }
+      if (tabKey === 'clients') renderTrainerClientsTable();
+      if (tabKey === 'requests') renderTrainerRequests();
+      if (tabKey === 'files') renderTrainerFiles();
+      if (tabKey === 'overview') renderTrainerOverview();
+    }
+
+    function renderTrainerOverview() {
+      if (typeof FlexiDB === 'undefined') return;
+      const roster = FlexiDB.getTrainerClientsRoster();
+      const requests = FlexiDB.getRequestsForTrainer();
+      const appts = FlexiDB.getAppointmentsForTrainer();
+      const openReqs = requests.filter(r => r.status === 'OPEN');
+
+      const activeEl = document.getElementById('val-active-clients');
+      if (activeEl) activeEl.innerText = `${roster.length} Members`;
+
+      const badgeOpen = document.getElementById('badge-open-requests');
+      if (badgeOpen) {
+        badgeOpen.innerText = openReqs.length;
+        badgeOpen.style.background = openReqs.length > 0 ? '#FF5252' : '#00E676';
+        badgeOpen.style.color = openReqs.length > 0 ? '#FFF' : '#000';
+      }
+
+      const apptsCountEl = document.getElementById('overview-appts-count');
+      if (apptsCountEl) apptsCountEl.innerText = `${appts.length} CHECK-INS SCHEDULED`;
+
+      const grid = document.getElementById('overview-appts-grid');
+      if (grid) {
+        if (appts.length === 0) {
+          grid.innerHTML = `<div style="color:#888; font-size:0.8rem; padding:1rem;">No appointments scheduled yet.</div>`;
+        } else {
+          grid.innerHTML = appts.map(a => {
+            const clientStats = FlexiDB.getClientSessionStats(a.clientId);
+            const isLive = (a.mode || '').toLowerCase().includes('live') || (a.mode || '').toLowerCase().includes('online');
+            const initials = FlexiDB.getInitials(a.clientName);
+            return `
+              <div style="background: var(--card-inner); border: 1px solid var(--border-color); border-left: 3px solid ${isLive ? 'var(--theme-yellow)' : 'var(--emerald-green)'}; padding: 0.9rem; border-radius: 6px;">
+                <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 6px;">
+                  <div class="profile-avatar-chip" style="width:34px; height:34px; font-size:0.8rem;">${initials}</div>
+                  <div style="flex:1;">
+                    <div style="font-size: 0.92rem; font-weight: 800; color: #FFF; line-height: 1.1;">${escapeHtmlTr(a.clientName)}</div>
+                    <div style="font-size: 0.65rem; color: ${isLive ? 'var(--theme-yellow)' : 'var(--emerald-green)'}; font-weight: 700;">${escapeHtmlTr(a.date)} • ${escapeHtmlTr(a.time)}</div>
+                  </div>
+                </div>
+                <div style="font-size: 0.72rem; color: #AAA;">${escapeHtmlTr(a.mode)} • ${escapeHtmlTr(a.focus)}</div>
+                <div style="font-size: 0.7rem; color: var(--emerald-green); font-weight: 800; margin-top: 5px;">Sessions Left: ${escapeHtmlTr(clientStats.remainingText)}</div>
+                <button class="btn-sm-action" onclick="openClientProfileModal('${a.clientId}')" style="margin-top: 8px; width: 100%;">VIEW CLIENT & SESSIONS</button>
+              </div>
+            `;
+          }).join('');
+        }
+      }
+
+      const reqPrev = document.getElementById('overview-requests-preview');
+      if (reqPrev) {
+        if (openReqs.length === 0) {
+          reqPrev.innerHTML = `<div style="font-size:0.78rem; color:var(--emerald-green); padding:0.75rem; background:var(--card-inner); border-radius:6px;">All client requests and issues have been reverted to!</div>`;
+        } else {
+          reqPrev.innerHTML = openReqs.slice(0, 3).map(r => `
+            <div style="background:var(--card-inner); border:1px solid #333; border-left:3px solid #FF5252; padding:0.8rem 1rem; border-radius:6px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+              <div>
+                <div style="font-size:0.7rem; color:#FF8888; font-weight:800;">OPEN • ${escapeHtmlTr(r.category)} • ${escapeHtmlTr(r.clientName)}</div>
+                <div style="font-size:0.88rem; color:#FFF; font-weight:700;">${escapeHtmlTr(r.subject)}</div>
+              </div>
+              <button class="btn-add-note" onclick="switchTrainerTab('requests')">REVERT TO CLIENT</button>
+            </div>
+          `).join('');
+        }
+      }
+    }
+
+    function renderTrainerClientsTable() {
+      const tbody = document.getElementById('clients-tbody');
+      if (!tbody || typeof FlexiDB === 'undefined') return;
+
+      const roster = FlexiDB.getTrainerClientsRoster();
+      const countLbl = document.getElementById('roster-clients-count');
+      if (countLbl) countLbl.innerText = `${roster.length} ACTIVE CLIENTS`;
+
+      // Also populate target member select in Files Vault
+      const fileClientSel = document.getElementById('tr-file-client');
+      if (fileClientSel) {
+        const cur = fileClientSel.value;
+        fileClientSel.innerHTML = `<option value="all">All Assigned Clients</option>` +
+          roster.map(c => `<option value="${c.id}">${escapeHtmlTr(c.name)} (${c.planKey.toUpperCase()} — ${escapeHtmlTr(c.remainingText)})</option>`).join('');
+        if (cur) fileClientSel.value = cur;
+      }
+
+      const dayLabels = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
+      tbody.innerHTML = roster.map(c => {
+        const tierColor = c.planKey === 'elite' ? '#C084FC' : c.planKey === 'pro' ? 'var(--theme-yellow)' : '#DDD';
+        const remColor = c.isUnlimited ? 'var(--emerald-green)' : (Number(c.sessionsRemaining) <= 1 ? 'var(--soft-red)' : 'var(--emerald-green)');
+        const dotsHtml = (c.days || []).map((st, idx) => {
+          const cls = st === 'done' ? 'dot-done' : st === 'missed' ? 'dot-missed' : st === 'today' ? 'dot-today' : 'dot-rest';
+          return `<span class="tracker-dot ${cls}">${dayLabels[idx] || 'D'}</span>`;
+        }).join('');
+
+        return `
+          <tr>
+            <td>
+              <div style="display:flex; align-items:center; gap:8px;">
+                <div class="profile-avatar-chip" style="width:34px; height:34px; font-size:0.8rem;">${c.initials}</div>
+                <div><strong>${escapeHtmlTr(c.name)}</strong><br><span style="font-size:0.68rem; color:#888;">${escapeHtmlTr(c.email)}</span></div>
+              </div>
+            </td>
+            <td><span style="color:${tierColor}; font-weight:700;">${escapeHtmlTr(c.focus)}</span></td>
+            <td><span style="color:${tierColor}; font-weight:800;">${c.planKey.toUpperCase()}</span></td>
+            <td>
+              <strong style="color:${remColor}; font-size:0.88rem;">${escapeHtmlTr(c.remainingText)}</strong>
+              <div style="font-size:0.65rem; color:#777;">Used: ${c.sessionsUsed}</div>
+            </td>
+            <td><strong style="color:var(--emerald-green);">${escapeHtmlTr(c.adherence)}</strong></td>
+            <td><div class="tracker-7day-wrap">${dotsHtml}</div></td>
+            <td style="text-align: right;">
+              <button class="btn-sm-action" onclick="openClientProfileModal('${c.id}')">Profile</button>
+              <button class="btn-sm-action" onclick="openTrainerMessageModal('${c.id}', '${escapeHtmlTr(c.name)}')" style="border-color:var(--theme-yellow); color:var(--theme-yellow);">Message / Revert</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function openClientProfileModal(clientId) {
+      if (typeof FlexiDB === 'undefined') return;
+      const roster = FlexiDB.getTrainerClientsRoster();
+      const c = roster.find(x => x.id === clientId);
+      if (!c) return;
+
+      const appts = FlexiDB.getAppointmentsForClient(c.id);
+      const reqs = FlexiDB.getRequestsForClient(c.id);
+      const body = document.getElementById('modal-client-profile-body');
+      body.innerHTML = `
+        <div style="display:flex; align-items:center; gap:12px; margin-bottom:1rem;">
+          <div class="profile-avatar-chip" style="width:48px; height:48px; font-size:1.1rem;">${c.initials}</div>
+          <div>
+            <h3 style="font-family:var(--font-heading); font-size:1.8rem; color:#FFF; margin:0;">${escapeHtmlTr(c.name)}</h3>
+            <div style="font-size:0.75rem; color:#888;">${escapeHtmlTr(c.email)} • ${c.planKey.toUpperCase()} PLAN</div>
+          </div>
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:1rem;">
+          <div style="background:#080808; border:1px solid #222; padding:12px; border-radius:6px;">
+            <div style="font-size:0.65rem; color:#888; font-weight:800;">SESSIONS LEFT</div>
+            <div style="font-family:var(--font-heading); font-size:2rem; color:var(--emerald-green);">${escapeHtmlTr(c.remainingText)}</div>
+          </div>
+          <div style="background:#080808; border:1px solid #222; padding:12px; border-radius:6px;">
+            <div style="font-size:0.65rem; color:#888; font-weight:800;">OPEN REQUESTS / APPOINTMENTS</div>
+            <div style="font-family:var(--font-heading); font-size:2rem; color:var(--theme-yellow);">${reqs.length} Req • ${appts.length} Appt</div>
+          </div>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          ${!c.isUnlimited && c.sessionsUsed > 0 ? `<button type="button" class="btn-sm-action" onclick="grantOneSessionToClient('${c.id}')">+1 RESTORE SESSION</button>` : ''}
+          <button type="button" class="btn-add-note" onclick="closeTrainerModal('modal-client-profile'); openTrainerMessageModal('${c.id}', '${escapeHtmlTr(c.name)}')">SEND MESSAGE / REVERT</button>
+        </div>
+      `;
+      document.getElementById('modal-client-profile').classList.add('active');
+    }
+
+    function grantOneSessionToClient(clientId) {
+      if (typeof FlexiDB !== 'undefined') {
+        FlexiDB.grantBonusSession(clientId);
+        renderTrainerClientsTable();
+        renderTrainerOverview();
+        openClientProfileModal(clientId);
+      }
+    }
+
+    function openTrainerMessageModal(clientId, clientName) {
+      document.getElementById('msg-modal-client-id').value = clientId;
+      document.getElementById('msg-modal-client-name').innerText = clientName;
+      document.getElementById('msg-modal-subject').value = '';
+      document.getElementById('msg-modal-body').value = '';
+      document.getElementById('modal-trainer-message').classList.add('active');
+    }
+
+    function handleDirectModalRevertSubmit(e) {
+      e.preventDefault();
+      if (typeof FlexiDB === 'undefined') return;
+      const clientId = document.getElementById('msg-modal-client-id').value;
+      const clientName = document.getElementById('msg-modal-client-name').innerText;
+      const subject = document.getElementById('msg-modal-subject').value.trim();
+      const body = document.getElementById('msg-modal-body').value.trim();
+      const trainerName = getTrainerName();
+
+      // Check if client already has an open request; if yes, revert to it, else create & immediately mark as Trainer Revert
+      const existingOpen = FlexiDB.getRequestsForClient(clientId).find(r => r.status === 'OPEN');
+      if (existingOpen) {
+        FlexiDB.replyToClientRequest(existingOpen.id, body, trainerName, 'REPLIED');
+      } else {
+        const created = FlexiDB.submitClientRequest({
+          clientId,
+          clientName,
+          category: 'Coach Update',
+          subject,
+          message: 'Direct trainer follow-up notice'
+        });
+        FlexiDB.replyToClientRequest(created.id, body, trainerName, 'REPLIED');
+      }
+
+      closeTrainerModal('modal-trainer-message');
+      renderTrainerRequests();
+      renderTrainerOverview();
+      alert(`Revert sent to ${clientName}! They will see your reply live in their Client Portal.`);
+    }
+
+    /* =========================================================================
+       SECTION D: CLIENT REQUESTS & ISSUES INBOX
+       ========================================================================= */
+    function setRequestFilter(filter) {
+      currentRequestFilter = filter;
+      ['all', 'open', 'replied'].forEach(k => {
+        const b = document.getElementById('req-filter-' + k);
+        if (b) {
+          b.style.borderColor = (k === filter) ? 'var(--theme-yellow)' : '#333';
+          b.style.color = (k === filter) ? 'var(--theme-yellow)' : '#DDD';
+        }
+      });
+      renderTrainerRequests();
+    }
+
+    function renderTrainerRequests() {
+      const container = document.getElementById('trainer-requests-list');
+      if (!container || typeof FlexiDB === 'undefined') return;
+
+      const allReqs = FlexiDB.getRequestsForTrainer();
+      const openCount = allReqs.filter(r => r.status === 'OPEN').length;
+      const badgeOpen = document.getElementById('badge-open-requests');
+      if (badgeOpen) {
+        badgeOpen.innerText = openCount;
+        badgeOpen.style.background = openCount > 0 ? '#FF5252' : '#00E676';
+        badgeOpen.style.color = openCount > 0 ? '#FFF' : '#000';
+      }
+
+      let filtered = allReqs;
+      if (currentRequestFilter === 'open') filtered = allReqs.filter(r => r.status === 'OPEN');
+      if (currentRequestFilter === 'replied') filtered = allReqs.filter(r => r.status === 'REPLIED' || r.status === 'RESOLVED');
+
+      if (filtered.length === 0) {
+        container.innerHTML = `<div style="padding:1.5rem; text-align:center; color:#888; background:var(--card-inner); border-radius:6px;">No client requests in this filter.</div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map(r => {
+        const stats = FlexiDB.getClientSessionStats(r.clientId, r.clientPlan);
+        const isOpen = r.status === 'OPEN';
+        const statusColor = isOpen ? '#FF5252' : 'var(--emerald-green)';
+        const statusText = r.status === 'RESOLVED' ? 'RESOLVED' : r.status === 'REPLIED' ? 'REVERTED TO CLIENT' : 'OPEN ISSUE / REQUEST';
+        return `
+          <div style="background:var(--card-inner); border:1px solid ${isOpen ? 'rgba(255,82,82,0.45)' : 'var(--border-color)'}; border-left:4px solid ${statusColor}; border-radius:6px; padding:1rem;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:6px;">
+              <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                <div class="profile-avatar-chip" style="width:30px; height:30px; font-size:0.72rem;">${FlexiDB.getInitials(r.clientName)}</div>
+                <strong style="color:#FFF; font-size:0.95rem;">${escapeHtmlTr(r.clientName)}</strong>
+                <span style="font-size:0.65rem; font-weight:800; color:var(--theme-yellow); background:rgba(255,206,0,0.1); padding:2px 7px; border-radius:3px;">${stats.planKey.toUpperCase()} • ${escapeHtmlTr(stats.remainingText)}</span>
+                <span style="font-size:0.65rem; font-weight:800; color:${statusColor}; background:rgba(255,255,255,0.05); padding:2px 7px; border-radius:3px;">${statusText}</span>
+              </div>
+              <span style="font-size:0.7rem; color:#777;">${r.category} • ${r.createdAt}</span>
+            </div>
+
+            <div style="font-size:0.92rem; font-weight:800; color:#FFF; margin-top:4px;">${escapeHtmlTr(r.subject)}</div>
+            <p style="font-size:0.8rem; color:#CCC; margin:4px 0 8px 0; line-height:1.45;">${escapeHtmlTr(r.message)}</p>
+
+            ${r.attachmentName ? `
+              <div style="margin-bottom:8px;">
+                <button type="button" class="btn-sm-action" onclick="openTrainerFilePreview(${r.attachmentFileId})">📎 VIEW CLIENT ATTACHMENT: ${escapeHtmlTr(r.attachmentName)}</button>
+              </div>
+            ` : ''}
+
+            ${r.trainerReply ? `
+              <div style="background:rgba(0,230,118,0.08); border-left:3px solid var(--emerald-green); padding:8px 10px; border-radius:4px; margin-bottom:8px;">
+                <div style="font-size:0.68rem; color:var(--emerald-green); font-weight:800;">YOUR REVERT (${r.repliedAt || ''}):</div>
+                <div style="font-size:0.8rem; color:#FFF; margin-top:2px;">"${escapeHtmlTr(r.trainerReply)}"</div>
+              </div>
+            ` : ''}
+
+            <div style="display:flex; gap:8px; align-items:flex-start; flex-wrap:wrap; margin-top:6px;">
+              <textarea id="reply-input-${r.id}" rows="2" placeholder="Write your reply / solution to revert to ${escapeHtmlTr(r.clientName)}..." style="flex:1; min-width:240px; background:#080808; border:1px solid #333; color:#FFF; padding:8px; border-radius:4px; font-size:0.8rem;"></textarea>
+              <div style="display:flex; flex-direction:column; gap:6px;">
+                <button type="button" class="btn-add-note" onclick="sendTrainerRevert(${r.id}, 'REPLIED')">REVERT TO CLIENT</button>
+                <button type="button" class="btn-sm-action" style="border-color:var(--emerald-green); color:var(--emerald-green);" onclick="sendTrainerRevert(${r.id}, 'RESOLVED')">MARK RESOLVED</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function sendTrainerRevert(requestId, statusVal) {
+      if (typeof FlexiDB === 'undefined') return;
+      const input = document.getElementById(`reply-input-${requestId}`);
+      const text = input ? input.value.trim() : '';
+      const finalMsg = text || (statusVal === 'RESOLVED' ? 'Issue marked resolved by your coach. Reach out anytime if it recurs!' : '');
+      if (!finalMsg) return alert('Please type your reply before reverting to the client.');
+
+      const res = FlexiDB.replyToClientRequest(requestId, finalMsg, getTrainerName(), statusVal);
+      if (res.success) {
+        renderTrainerRequests();
+        renderTrainerOverview();
+        alert(`Reply sent! Client ${res.request.clientName} can now see your response.`);
+      }
+    }
+
+    /* =========================================================================
+       SECTION E: TRAINER FILES VAULT
+       ========================================================================= */
+    function handleTrainerFilePick(input) {
+      const lbl = document.getElementById('tr-file-selected-lbl');
+      if (!input.files || !input.files[0]) {
+        pendingTrainerFile = null;
+        if (lbl) lbl.innerText = 'CLICK TO SELECT FILE';
+        return;
+      }
+      const file = input.files[0];
+      if (lbl) lbl.innerText = `${file.name} (${formatSizeTr(file.size)})`;
+
+      const parsed = {
+        fileName: file.name,
+        fileType: file.type || 'application/octet-stream',
+        fileSize: file.size,
+        textContent: '',
+        dataUrl: ''
+      };
+
+      if (isTextOrCodeTr(file.name, file.type) && file.size <= 512 * 1024) {
+        const r = new FileReader();
+        r.onload = () => { parsed.textContent = String(r.result || ''); pendingTrainerFile = parsed; };
+        r.readAsText(file);
+      } else if (file.size <= 1.5 * 1024 * 1024) {
+        const r = new FileReader();
+        r.onload = () => { parsed.dataUrl = String(r.result || ''); pendingTrainerFile = parsed; };
+        r.readAsDataURL(file);
+      } else {
+        parsed.dataUrl = URL.createObjectURL(file);
+        pendingTrainerFile = parsed;
+      }
+    }
+
+    function handleTrainerFileUpload(e) {
+      e.preventDefault();
+      if (!pendingTrainerFile) return alert('Please select a file first.');
+      if (typeof FlexiDB === 'undefined') return;
+
+      const targetClientId = document.getElementById('tr-file-client').value;
+      const title = document.getElementById('tr-file-title').value.trim();
+      const category = document.getElementById('tr-file-category').value;
+
+      FlexiDB.addSharedFile({
+        ownerId: 't_1',
+        ownerName: getTrainerName(),
+        ownerRole: 'trainer',
+        targetClientId,
+        title: title || pendingTrainerFile.fileName,
+        fileName: pendingTrainerFile.fileName,
+        fileType: pendingTrainerFile.fileType,
+        fileSize: pendingTrainerFile.fileSize,
+        category,
+        textContent: pendingTrainerFile.textContent,
+        dataUrl: pendingTrainerFile.dataUrl
+      });
+
+      document.getElementById('tr-file-title').value = '';
+      document.getElementById('tr-file-input').value = '';
+      document.getElementById('tr-file-selected-lbl').innerText = 'CLICK TO SELECT FILE';
+      pendingTrainerFile = null;
+      renderTrainerFiles();
+      alert('File uploaded to shared Coaching Files Vault!');
+    }
+
+    function renderTrainerFiles() {
+      const container = document.getElementById('trainer-files-list');
+      const countEl = document.getElementById('tr-files-count');
+      if (!container || typeof FlexiDB === 'undefined') return;
+
+      const files = FlexiDB.getSharedFiles(null, 'trainer');
+      if (countEl) countEl.innerText = `${files.length} FILES`;
+
+      if (files.length === 0) {
+        container.innerHTML = `<div style="padding:1rem; text-align:center; color:#888;">No files in vault yet.</div>`;
+        return;
+      }
+
+      container.innerHTML = files.map(f => `
+        <div style="background:var(--card-inner); border:1px solid var(--border-color); border-left:3px solid ${f.ownerRole === 'trainer' ? 'var(--theme-yellow)' : 'var(--emerald-green)'}; border-radius:6px; padding:10px 12px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+          <div>
+            <div style="font-size:0.65rem; font-weight:800; color:var(--theme-yellow);">${escapeHtmlTr(f.category)} • Uploaded by ${escapeHtmlTr(f.ownerName)} (${f.uploadedAt})</div>
+            <div style="font-size:0.9rem; font-weight:800; color:#FFF;">${escapeHtmlTr(f.title)}</div>
+            <div style="font-size:0.72rem; color:#888; font-family:monospace;">${escapeHtmlTr(f.fileName)} (${formatSizeTr(f.fileSize)})</div>
+          </div>
+          <div style="display:flex; gap:6px;">
+            <button type="button" class="btn-sm-action" onclick="openTrainerFilePreview(${f.id})">VIEW</button>
+            <button type="button" class="btn-add-note" onclick="downloadTrainerFile(${f.id})">DOWNLOAD</button>
+            <button type="button" class="btn-sm-action btn-sm-danger" onclick="deleteTrainerFile(${f.id})">DELETE</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function openTrainerFilePreview(fileId) {
+      if (typeof FlexiDB === 'undefined') return;
+      const f = FlexiDB.getSharedFileById(fileId);
+      if (!f) return alert('File not found.');
+
+      document.getElementById('tr-prev-cat').innerText = f.category || 'FILE PREVIEW';
+      document.getElementById('tr-prev-title').innerText = f.title;
+      document.getElementById('tr-prev-meta').innerText = `${f.fileName} • ${formatSizeTr(f.fileSize)} • By ${f.ownerName}`;
+      document.getElementById('tr-btn-download-file').onclick = () => downloadTrainerFile(f.id);
+
+      const copyBtn = document.getElementById('tr-btn-copy-code');
+      const body = document.getElementById('tr-prev-body');
+      const lower = (f.fileName || '').toLowerCase();
+
+      if (f.textContent || isTextOrCodeTr(f.fileName, f.fileType)) {
+        copyBtn.style.display = 'inline-block';
+        body.innerHTML = `<pre id="tr-prev-code-pre" style="margin:0; font-family:Consolas, monospace; font-size:0.8rem; color:#E5E7EB; white-space:pre-wrap; word-break:break-word; line-height:1.5;">${escapeHtmlTr(f.textContent || 'No preview available.')}</pre>`;
+      } else if (f.dataUrl && ((f.fileType && f.fileType.startsWith('image/')) || /\.(png|jpe?g|gif|webp|svg)$/.test(lower))) {
+        copyBtn.style.display = 'none';
+        body.innerHTML = `<img src="${f.dataUrl}" style="max-width:100%; max-height:390px; display:block; margin:0 auto;">`;
+      } else if (f.dataUrl && ((f.fileType && f.fileType.startsWith('video/')) || /\.(mp4|webm|mov)$/.test(lower))) {
+        copyBtn.style.display = 'none';
+        body.innerHTML = `<video src="${f.dataUrl}" controls style="width:100%; max-height:390px; background:#000;"></video>`;
+      } else {
+        copyBtn.style.display = 'none';
+        body.innerHTML = `<div style="text-align:center; padding:2rem; color:#AAA;">Click <strong>DOWNLOAD FILE</strong> to open <strong>${escapeHtmlTr(f.fileName)}</strong>.</div>`;
+      }
+      document.getElementById('modal-tr-file-preview').classList.add('active');
+    }
+
+    function copyTrainerPreviewCode() {
+      const pre = document.getElementById('tr-prev-code-pre');
+      if (pre) navigator.clipboard.writeText(pre.innerText).then(() => alert('Code copied!'));
+    }
+
+    function downloadTrainerFile(fileId) {
+      if (typeof FlexiDB === 'undefined') return;
+      const f = FlexiDB.getSharedFileById(fileId);
+      if (!f) return;
+      const a = document.createElement('a');
+      if (f.textContent) {
+        a.href = URL.createObjectURL(new Blob([f.textContent], { type: f.fileType || 'text/plain;charset=utf-8' }));
+      } else if (f.dataUrl) {
+        a.href = f.dataUrl;
+      } else {
+        a.href = URL.createObjectURL(new Blob([`FlexiFit File: ${f.title}`], { type: 'text/plain' }));
+      }
+      a.download = f.fileName || 'file.txt';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+    }
+
+    function deleteTrainerFile(fileId) {
+      if (typeof FlexiDB !== 'undefined') {
+        FlexiDB.deleteSharedFile(fileId);
+        renderTrainerFiles();
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const nameEl = document.getElementById('trainer-display-name');
+      const initEl = document.getElementById('trainer-avatar-initials');
+      const tName = getTrainerName();
+      if (nameEl) nameEl.innerText = tName;
+      if (initEl && typeof FlexiDB !== 'undefined') {
+        initEl.innerText = FlexiDB.getInitials(tName.replace(/^Coach\s+/i, ''));
+      }
+      renderTrainerOverview();
+      renderTrainerClientsTable();
+      renderTrainerRequests();
+      renderTrainerFiles();
+    });
+
+    /* =========================================================================
+       SECTION C: VIDEO REVIEW INBOX
+       ========================================================================= */
+    const VIDEO_SUBMISSIONS = [
+      {
+        id: 1,
+        title: "Conventional Barbell Deadlift (140kg)",
+        client: "Rahul Sharma",
+        subtext: "Submitted by Rahul Sharma • Heavy Pull Progression",
+        videoId: "op9kVnSso6Q",
+        embed: "https://www.youtube.com/embed/op9kVnSso6Q?autoplay=1&rel=0",
+        notes: [
+          { time: "00:04", text: "Solid lat engagement and mid-foot bar alignment prior to initiation." },
+          { time: "00:12", text: "Hips rose slightly faster than chest on Rep 2. Maintain uniform torso angle." }
+        ]
+      },
+      {
+        id: 2,
+        title: "Barbell Back Squat - Low Bar (105kg)",
+        client: "Ananya Patel",
+        subtext: "Submitted by Ananya Patel • Squat Depth & Knee Tracking",
+        videoId: "bs_Ej32IYgo",
+        embed: "https://www.youtube.com/embed/bs_Ej32IYgo?autoplay=1&rel=0",
+        notes: [
+          { time: "00:06", text: "Excellent hip crease depth below parallel on Rep 1." },
+          { time: "00:18", text: "Drive knees outward over 2nd toe when rising out of the hole." }
+        ]
+      },
+      {
+        id: 3,
+        title: "Standing Straight-Bar Military Press (50kg)",
+        client: "Siddharth Rao",
+        subtext: "Submitted by Siddharth Rao • Overhead Trajectory",
+        videoId: "2yjwXTZQDDI",
+        embed: "https://www.youtube.com/embed/2yjwXTZQDDI?autoplay=1&rel=0",
+        notes: [
+          { time: "00:05", text: "Strong glute and quad squeeze providing solid base of support." },
+          { time: "00:14", text: "Keep head tucked slightly backward until bar clears forehead." }
+        ]
+      }
+    ];
+
+    let activeReviewId = 1;
+    let simulatedSec = 14;
+
+    function loadReviewVideo(id) {
+      activeReviewId = id;
+      document.querySelectorAll('.video-queue-item').forEach(item => item.classList.remove('active'));
+      const activeItem = document.getElementById(`q-item-${id}`);
+      if (activeItem) activeItem.classList.add('active');
+
+      const data = VIDEO_SUBMISSIONS.find(v => v.id === id);
+      if (!data) return;
+
+      document.getElementById('review-current-title').innerText = data.title;
+      document.getElementById('review-current-client').innerText = data.subtext;
+      document.getElementById('review-player-screen').innerHTML = `
+        <iframe src="${data.embed}" width="100%" height="100%" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen style="border:none;"></iframe>
+      `;
+
+      renderReviewNotes(data.notes);
+    }
+
+    function renderReviewNotes(notes) {
+      const feed = document.getElementById('review-notes-feed');
+      feed.innerHTML = notes.map(n => `
+        <div class="timeline-note-item">
+          <span class="note-time-btn" onclick="seekReviewVideo('${n.time}')">[${n.time}]</span>
+          <span>${n.text}</span>
+        </div>
+      `).join('');
+    }
+
+    function pinCurrentVideoTime() {
+      simulatedSec = (simulatedSec + 6) % 60;
+      const secStr = simulatedSec < 10 ? '0' + simulatedSec : simulatedSec;
+      const timeVal = `00:${secStr}`;
+      document.getElementById('input-note-time').value = timeVal;
+    }
+
+    function handleAddTimestampNote() {
+      const timeVal = document.getElementById('input-note-time').value.trim() || '00:15';
+      const textVal = document.getElementById('input-coach-note').value.trim();
+      if (!textVal) return alert('Please enter a feedback note.');
+
+      const data = VIDEO_SUBMISSIONS.find(v => v.id === activeReviewId);
+      if (data) {
+        data.notes.push({ time: timeVal, text: textVal });
+        renderReviewNotes(data.notes);
+        document.getElementById('input-coach-note').value = '';
+        pinCurrentVideoTime();
+      }
+    }
+
+    function seekReviewVideo(timeStr) {
+      document.getElementById('input-note-time').value = timeStr;
+      const parts = timeStr.split(':');
+      const totalSec = parseInt(parts[0] || 0) * 60 + parseInt(parts[1] || 0);
+      const data = VIDEO_SUBMISSIONS.find(v => v.id === activeReviewId);
+      if (data) {
+        document.getElementById('review-player-screen').innerHTML = `
+          <iframe src="https://www.youtube.com/embed/${data.videoId}?start=${totalSec}&autoplay=1&rel=0" width="100%" height="100%" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen style="border:none;"></iframe>
+        `;
+      }
+    }
+
+    function submitVerdict(verdictType) {
+      const data = VIDEO_SUBMISSIONS.find(v => v.id === activeReviewId);
+      const client = data ? data.client : 'Client';
+      const queueItem = document.getElementById(`q-item-${activeReviewId}`);
+      if (queueItem) {
+        queueItem.style.opacity = '0.5';
+        queueItem.querySelector('.queue-meta span:last-child').innerText = verdictType;
+        queueItem.querySelector('.queue-meta span:last-child').style.color = verdictType === 'Approved' ? 'var(--emerald-green)' : 'var(--theme-yellow)';
+      }
+
+      alert(`VERDICT RECORDED: ${verdictType.toUpperCase()} sent to ${client}'s Client Deck with ${data.notes.length} timestamp notes.`);
+    }
+
+    // Modal background click close
+    document.querySelectorAll('.trainer-modal-overlay').forEach(overlay => {
+      overlay.addEventListener('click', (e) => {
+        if (e.target === overlay) overlay.classList.remove('active');
+      });
+    });
+
+    // Escape key modal close
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        document.querySelectorAll('.trainer-modal-overlay').forEach(m => m.classList.remove('active'));
+      }
+    });
+  </script>
+</body>
+</html>

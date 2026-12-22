@@ -1,0 +1,9 @@
+{
+  "name": "FlexiFit",
+  "short_name": "FlexiFit",
+  "start_url": "/index.html",
+  "display": "standalone",
+  "background_color": "#000000",
+  "theme_color": "#FFCE00",
+  "description": "FlexiFit Multi-Trainer Gym Subscription & Hybrid Coaching Ecosystem"
+}

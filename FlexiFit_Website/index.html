@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FlexiFit | Gym Trainer Subscription Platform</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+
+  <!-- PWA Installation Mechanics -->
+  <link rel="manifest" href="manifest.json">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-title" content="FlexiFit">
+</head>
+
+<body>
+
+  <header class="navbar">
+    <div class="container nav-content">
+      <a href="index.html" class="logo" style="text-decoration: none; color: inherit;">FLEXI<span style="color:var(--theme-yellow);">FIT</span></a>
+      <nav class="nav-links">
+        <a href="#about">About Us</a>
+        <a href="coaches.html">Coaches</a>
+        <a href="videos.html">Video Library</a>
+        <a href="#pricing">Subscriptions</a>
+      </nav>
+      <div style="display:flex; gap:10px;">
+        <a href="auth.html" class="btn btn-outline"
+          style="padding: 0.8rem 1.5rem; font-size: 0.8rem;">LOGIN</a>
+        <a href="auth.html" class="btn btn-primary"
+          style="padding: 0.8rem 1.5rem; font-size: 0.8rem;">SIGNUP</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Massive Yellow-Black Hero Background -->
+    <section class="hero-section anim-wrapper" id="home"
+      style="background-image: url('https://f7.vamtam.com/wp-content/uploads/2020/12/iStock-923745066-1-scaled.jpg');">
+      <div class="hero-overlay"></div>
+      <div class="container hero-content">
+        <span class="sub-tag fade-up visible">Elite Fitness Network</span>
+        <h1 class="fade-up delay-1 visible">TRAIN WITHOUT<br><span style="color:var(--theme-yellow);">LIMITS.</span>
+        </h1>
+        <p class="fade-up delay-2 visible">Break free from the one-trainer routine. Gain instant access to India's top
+          fitness specialists and seamlessly switch your coach anytime. One powerful membership. Infinite expertise.</p>
+        <div style="display:flex; gap: 1rem; margin-top:2rem;" class="fade-up delay-3 visible">
+          <a href="#pricing" class="btn btn-primary">VIEW PLANS</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Flexible Plans with Payment Links -->
+    <section class="section-pad bg-black anim-wrapper" id="pricing" style="padding: 4.5rem 0;">
+      <div class="container">
+        <div style="text-align: center; margin-bottom: 4rem;">
+          <span class="sub-tag fade-up" style="text-align: center;">Subscription Model</span>
+          <h2 class="fade-up delay-1" style="font-size: clamp(2.5rem, 5vw, 4.5rem); color: #FFF;">FLEXIBLE <span
+              style="color:var(--theme-yellow);">PLANS</span></h2>
+          <p class="fade-up delay-2"
+            style="color:var(--text-muted); font-size: 1.1rem; max-width: 600px; margin: 0 auto;">Access multiple
+            trainers under one scalable ecosystem securely.</p>
+        </div>
+
+        <div class="pricing-grid">
+          <!-- Basic Plan -->
+          <div class="pricing-card scale-in delay-1">
+            <h3 class="price-title">BASIC</h3>
+            <div class="price-tag">₹1,499<span
+                style="font-size:1.2rem; font-weight:500; font-family:var(--font-body); color:var(--text-muted);">/mo</span>
+            </div>
+            <ul class="pricing-list">
+              <li>5 Live Sessions per month</li>
+              <li>Fixed to a single trainer system</li>
+              <li>Access to basic content feeds</li>
+              <li>Community chat access</li>
+            </ul>
+            <a href="payment.html?plan=basic" class="btn btn-outline w-100">JOIN BASIC</a>
+          </div>
+
+          <!-- PRO Plan -->
+          <div class="pricing-card featured scale-in delay-2">
+            <h3 class="price-title" style="margin-bottom:10px;">PRO</h3>
+            <div
+              style="font-size:0.8rem; font-weight:bold; letter-spacing:2px; text-transform:uppercase; margin-bottom: 20px;">
+              Most Flexible</div>
+            <div class="price-tag">₹3,999<span
+                style="font-size:1.2rem; font-weight:500; font-family:var(--font-body); color:#555;">/mo</span></div>
+            <ul class="pricing-list" style="margin-bottom: 60px;">
+              <li style="font-weight:700;">Multiple Trainers Access</li>
+              <li style="font-weight:700;">Switch trainers anytime seamlessly</li>
+              <li>15 Sessions per month</li>
+              <li>Advanced matchmaking algorithms</li>
+            </ul>
+            <a href="payment.html?plan=pro" class="btn btn-primary w-100"
+              style="background:#000; color:var(--theme-yellow); border:1px solid #000;">JOIN PRO</a>
+          </div>
+
+          <!-- Elite Plan -->
+          <div class="pricing-card scale-in delay-3">
+            <h3 class="price-title">ELITE</h3>
+            <div class="price-tag">₹8,999<span
+                style="font-size:1.2rem; font-weight:500; font-family:var(--font-body); color:var(--text-muted);">/mo</span>
+            </div>
+            <ul class="pricing-list">
+              <li style="color:var(--text-main); font-weight:700;">Unlimited Sessions</li>
+              <li>Priority calendar hooks</li>
+              <li>Dynamic Nutrition & Macronutrient Engine</li>
+              <li>Full access to all global trainers</li>
+            </ul>
+            <a href="payment.html?plan=elite" class="btn btn-outline w-100">JOIN ELITE</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- About Us Section -->
+    <section class="section-pad bg-black anim-wrapper" id="about" style="padding: 7rem 0 6rem 0; border-top: 1px solid var(--border-color); min-height: 480px; display: flex; align-items: center;">
+      <div class="container" style="width: 100%;">
+        <div style="max-width: 880px; margin: 0 auto; text-align: center;">
+          <h2 class="fade-up delay-1" style="font-family: var(--font-heading); font-size: clamp(2.5rem, 4.5vw, 3.6rem); color: #FFF; margin: 0 0 1.8rem 0; letter-spacing: 1.5px; line-height: 1.1;">
+            ABOUT <span style="color:var(--theme-yellow);">FLEXIFIT</span>
+          </h2>
+          <p class="fade-up delay-2" style="color: #EEE; font-size: 1.15rem; line-height: 1.9; margin: 0 auto; max-width: 840px;">
+            Our curated ecosystem is designed to make achieving your fitness goals simpler and more rewarding. By bringing together quality training environments and a trusted network of experienced fitness professionals, we ensure your fitness journey remains flexible, personalized, and aligned with your ambitions, giving you access to the expertise and support you need to reach your full potential.
+          </p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer
+    style="text-align:center; padding: 3.2rem 0; background: var(--theme-dark); color:#FFF; border-top: 1px solid var(--border-color);">
+    <div class="logo" style="font-size: 1.9rem; letter-spacing: 2px;">FLEXI<span style="color:var(--theme-yellow);">FIT</span></div>
+    <p style="color:var(--text-muted); margin-top:10px; font-weight: 700; font-size: 0.78rem; letter-spacing: 2px; text-transform: uppercase;">The Ultimate Fitness Ecosystem</p>
+    <div style="margin-top: 16px;">
+      <a href="terms.html" style="color: #666; text-decoration: none; font-size: 0.78rem; transition: 0.3s; font-weight: 600; letter-spacing: 1px;" onmouseover="this.style.color='var(--theme-yellow)'" onmouseout="this.style.color='#666'">TERMS & CONDITIONS</a>
+    </div>
+  </footer>
+
+  <script>
+    // --- Intersection Observer Anim Array ---
+    document.addEventListener("DOMContentLoaded", function () {
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('visible');
+          } else {
+            entry.target.classList.remove('visible');
+          }
+        });
+      }, { threshold: 0.1 });
+
+      const animElements = document.querySelectorAll('.fade-up, .slide-in-left, .slide-in-right, .scale-in');
+      animElements.forEach(el => observer.observe(el));
+    });
+  </script>
+</body>
+
+</html>

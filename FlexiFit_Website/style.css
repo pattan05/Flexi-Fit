@@ -1,0 +1,265 @@
+:root {
+  --theme-yellow: #FFCE00; /* Electric yellow */
+  --theme-dark: #0A0A0A; /* Deeper black */
+  --theme-black: #000000;
+  --text-main: #FFFFFF;
+  --text-muted: #8892B0;
+  --border-color: #1A1A1A;
+  --font-heading: 'Bebas Neue', sans-serif;
+  --font-body: 'Outfit', sans-serif;
+  --anim-snap: 0.3s cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html { 
+  font-size: 85%; /* Scaled down base font size for sleek 100% zoom presentation */
+  scroll-behavior: smooth; 
+}
+
+body {
+  background-color: var(--theme-black);
+  color: var(--text-main);
+  font-family: var(--font-body);
+  line-height: 1.5;
+  overflow-x: hidden;
+}
+
+.container { max-width: 1140px; margin: 0 auto; padding: 0 1.5rem; }
+.section-pad { padding: 3.5rem 0; }
+.bg-black { background: var(--theme-black); }
+.bg-dark { background: var(--theme-dark); }
+.w-100 { width: 100%; }
+
+/* Typography & Logo Standards */
+h1, h2, h3, h4, h5, .big-title, .logo, .sys-logo, .auth-logo, .page-title {
+  font-family: var(--font-heading);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+.sub-tag { color: var(--theme-yellow); font-size: 0.82rem; font-weight: bold; letter-spacing: 2.5px; display: block; margin-bottom: 0.8rem; text-transform: uppercase; }
+
+/* Navbar & Logo */
+.navbar { position: fixed; top: 0; width: 100%; background: rgba(0,0,0,0.92); backdrop-filter: blur(10px); z-index: 100; border-bottom: 1px solid var(--border-color); padding: 0.8rem 0; }
+.nav-content { display: flex; justify-content: space-between; align-items: center; }
+.logo, .sys-logo, .auth-logo { font-size: 1.75rem; font-family: var(--font-heading); color: #FFF; text-decoration: none; letter-spacing: 1.5px; text-transform: uppercase; }
+.logo span, .sys-logo span, .auth-logo span { color: var(--theme-yellow); }
+.nav-links a { color: #FFF; text-decoration: none; font-weight: bold; margin: 0 0.8rem; font-size: 0.82rem; text-transform: uppercase; letter-spacing: 1px; transition: color 0.3s; }
+.nav-links a:hover { color: var(--theme-yellow); }
+
+/* Buttons */
+.btn { display: inline-block; padding: 0.65rem 1.6rem; font-weight: 800; text-transform: uppercase; letter-spacing: 1.5px; text-decoration: none; cursor: pointer; border: none; transition: all 0.3s; text-align: center; font-size: 0.85rem; border-radius: 4px; }
+.btn-primary { background: var(--theme-yellow); color: #000; border: 2px solid var(--theme-yellow); }
+.btn-primary:hover { background: #FFF; border-color: #FFF; color: #000; }
+.btn-outline { background: transparent; color: var(--theme-yellow); border: 2px solid var(--theme-yellow); }
+.btn-outline:hover { background: var(--theme-yellow); color: #000; }
+
+/* Hero */
+.hero-section { min-height: 85vh; display: flex; align-items: center; background-size: cover; background-position: center; position: relative; padding-top: 5rem; }
+.hero-overlay { position: absolute; inset: 0; background: linear-gradient(to right, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.5) 100%); }
+.hero-content { position: relative; z-index: 10; max-width: 550px; }
+.hero-content h1 { font-size: 3.8rem; line-height: 0.95; margin-bottom: 1.2rem; }
+.hero-content p { font-size: 1.05rem; color: var(--text-muted); line-height: 1.6; }
+
+/* SaaS Grid */
+.saas-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1.8rem; perspective: 1000px; }
+.saas-card { 
+  background: var(--theme-dark); 
+  padding: 2rem 1.8rem; 
+  border: 1px solid var(--border-color); 
+  border-bottom: 3px solid var(--theme-yellow); 
+  transition: all 0.3s ease; 
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+  border-radius: 6px;
+}
+.saas-card:hover { 
+  transform: translateY(-8px); 
+  border-color: var(--theme-yellow); 
+}
+.saas-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: -100%;
+  width: 50%; height: 100%;
+  background: linear-gradient(to right, transparent, rgba(255,255,255,0.03), transparent);
+  transform: skewX(-20deg);
+  transition: 0.7s;
+}
+.saas-card:hover::before {
+  left: 150%;
+}
+.saas-card h3 { 
+  font-family: var(--font-heading);
+  font-size: 1.5rem; 
+  margin-bottom: 1rem; 
+  color: #FFF;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  line-height: 1.2;
+  transition: color 0.3s ease;
+}
+.saas-card:hover h3 {
+  color: var(--theme-yellow);
+}
+.saas-card p { color: var(--text-muted); font-size: 0.88rem; line-height: 1.6; }
+
+/* Trainers */
+.trainer-grid { display: flex; gap: 2.5rem; align-items: center; }
+.trainer-info { flex: 1; }
+.trainer-img { flex: 1; height: 420px; background-size: cover; background-position: center; border: 1px solid var(--border-color); border-bottom: 6px solid var(--theme-yellow); border-radius: 6px; }
+
+.review-item { display: flex; gap: 1.2rem; padding: 1.2rem 0; border-bottom: 1px solid var(--border-color); align-items: center; }
+.review-img { width: 60px; height: 60px; border-radius: 50%; object-fit: cover; border: 2px solid var(--theme-yellow); }
+.review-text h4 { font-size: 1.2rem; color: #FFF; margin-bottom: 3px; }
+
+/* Pricing Section - Exact Screenshot Cut Styling */
+.pricing-grid { 
+  display: flex; 
+  align-items: center; 
+  justify-content: center; 
+  gap: 0; 
+  max-width: 980px; 
+  margin: 0 auto; 
+}
+
+.pricing-card { 
+  flex: 1; 
+  background: #0a0a0a; 
+  padding: 2.8rem 2rem; 
+  text-align: center; 
+  border: 1px solid #1a1a1a; 
+  border-radius: 0; 
+  transition: all 0.3s ease; 
+  position: relative;
+  z-index: 1;
+}
+
+.pricing-card:hover { 
+  border-color: #333; 
+}
+
+.pricing-card.featured { 
+  background: var(--theme-yellow); 
+  color: #000000; 
+  padding: 4.2rem 2rem; 
+  border: none;
+  border-radius: 0; 
+  z-index: 10;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.8);
+  margin: 0 -1px; /* Seamless cut fit with flanking cards */
+  transform: scaleY(1.04);
+}
+
+.pricing-card.featured:hover { 
+  transform: scaleY(1.06);
+}
+
+.pricing-card .price-title { 
+  font-family: var(--font-heading);
+  font-size: 2.4rem; 
+  color: var(--theme-yellow); 
+  margin-bottom: 0.5rem; 
+  letter-spacing: 1.5px;
+}
+
+.pricing-card.featured .price-title { 
+  color: #000000; 
+  margin-bottom: 0.2rem;
+}
+
+.pricing-card .price-tag { 
+  font-family: var(--font-body); 
+  font-size: 2.8rem; 
+  font-weight: 900; 
+  line-height: 1; 
+  margin-bottom: 1.8rem; 
+  color: #FFFFFF;
+}
+
+.pricing-card.featured .price-tag { 
+  color: #000000; 
+}
+
+.pricing-list { 
+  list-style: none; 
+  text-align: center; 
+  margin-bottom: 2.5rem; 
+  font-size: 0.88rem; 
+}
+
+.pricing-list li { 
+  margin-bottom: 0.8rem; 
+  padding-bottom: 0.8rem; 
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08); 
+  color: #AAAAAA; 
+}
+
+.pricing-card.featured .pricing-list li { 
+  border-bottom-color: rgba(0, 0, 0, 0.12); 
+  color: #000000; 
+}
+
+.pricing-card .btn-outline {
+  background: transparent;
+  color: var(--theme-yellow);
+  border: 1px solid var(--theme-yellow);
+  border-radius: 0;
+  padding: 0.75rem 1.5rem;
+  font-size: 0.85rem;
+  font-weight: bold;
+  letter-spacing: 1.5px;
+}
+
+.pricing-card .btn-outline:hover {
+  background: var(--theme-yellow);
+  color: #000000;
+}
+
+.pricing-card.featured .btn-primary {
+  background: #000000;
+  color: var(--theme-yellow);
+  border: none;
+  border-radius: 0;
+  padding: 0.85rem 1.5rem;
+  font-size: 0.9rem;
+  font-weight: bold;
+  letter-spacing: 1.5px;
+  width: 100%;
+}
+
+.pricing-card.featured .btn-primary:hover {
+  background: #181818;
+  color: var(--theme-yellow);
+}
+
+@media (max-width: 850px) {
+  .pricing-grid {
+    flex-direction: column;
+    gap: 2rem;
+  }
+  .pricing-card.featured {
+    margin: 0;
+    transform: scaleY(1);
+  }
+}
+
+/* Utilities */
+.text-yellow { color: var(--theme-yellow); }
+
+/* Animation Engine */
+.anim-wrapper { position: relative; overflow: hidden; }
+.fade-up { opacity: 0; transform: translateY(40px); transition: opacity 0.8s ease-out, transform 0.8s ease-out; }
+.slide-in-left { opacity: 0; transform: translateX(-40px); transition: opacity 0.8s ease-out, transform 0.8s ease-out; }
+.slide-in-right { opacity: 0; transform: translateX(40px); transition: opacity 0.8s ease-out, transform 0.8s ease-out; }
+.scale-in { opacity: 0; transform: scale(0.9); transition: opacity 0.8s ease-out, transform 0.8s ease-out; }
+
+.visible { opacity: 1; transform: translateY(0) translateX(0) scale(1); }
+
+.delay-1 { transition-delay: 0.1s; }
+.delay-2 { transition-delay: 0.2s; }
+.delay-3 { transition-delay: 0.3s; }
+.delay-4 { transition-delay: 0.4s; }
+.delay-5 { transition-delay: 0.5s; }
+

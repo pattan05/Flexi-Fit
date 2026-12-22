@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FlexiFit | Coach Network</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+
+  <style>
+    body {
+      background: #000;
+      color: #FFF;
+      font-family: var(--font-body);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .coaches-page-container {
+      max-width: 1300px;
+      margin: 0 auto;
+      padding: 2.5rem 1.5rem;
+      flex: 1;
+      width: 100%;
+      box-sizing: border-box;
+    }
+
+    .locator-grid-layout {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+      align-items: stretch;
+      background: #0A0A0C;
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      overflow: hidden;
+      padding: 1.2rem;
+      margin-top: 1.5rem;
+    }
+
+    @media (max-width: 900px) {
+      .locator-grid-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- Top Navigation Bar -->
+  <header class="navbar">
+    <div class="container nav-content">
+      <a href="index.html" class="logo" style="text-decoration: none; color: inherit;">FLEXI<span style="color:var(--theme-yellow);">FIT</span></a>
+      <nav class="nav-links">
+        <a href="index.html#about">About Us</a>
+        <a href="coaches.html" style="color: var(--theme-yellow); font-weight: 800;">Coaches</a>
+        <a href="videos.html">Video Library</a>
+        <a href="index.html#pricing">Subscriptions</a>
+      </nav>
+      <div style="display:flex; gap:10px;">
+        <a href="auth.html" class="btn btn-outline" style="padding: 0.8rem 1.5rem; font-size: 0.8rem;">LOGIN</a>
+        <a href="auth.html" class="btn btn-primary" style="padding: 0.8rem 1.5rem; font-size: 0.8rem;">SIGNUP</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Area -->
+  <main class="coaches-page-container">
+    <div style="text-align: center; margin-bottom: 1.5rem;">
+      <span class="sub-tag" style="text-align: center;">Verified Trainers Network</span>
+      <h1 style="font-family: var(--font-heading); font-size: clamp(2.5rem, 5vw, 4.2rem); color: #FFF; margin: 0.5rem 0; line-height: 1;">
+        COACH <span style="color:var(--theme-yellow);">NETWORK</span>
+      </h1>
+      <p style="color:var(--text-muted); font-size: 1.05rem; max-width: 680px; margin: 0 auto;">
+        Locate certified personal trainers across our partner gym network in real-time. Switch trainers anytime under your FlexiFit membership.
+      </p>
+    </div>
+
+    <!-- Interactive Map & Coach Grid Layout -->
+    <div class="locator-grid-layout" style="margin-top: 1.5rem;">
+      
+      <!-- Left: Coach List with Live Proximity Sorting -->
+      <div style="display: flex; flex-direction: column; max-height: 600px;">
+        <div id="page-coaches-list" style="overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding-right: 6px; flex: 1;">
+          <!-- Rendered dynamically -->
+        </div>
+      </div>
+
+      <!-- Right: Interactive Leaflet Map -->
+      <div style="position: relative; border-radius: 8px; overflow: hidden; border: 1px solid #282828; min-height: 520px;">
+        <div id="page-map" style="width: 100%; height: 100%; min-height: 520px; background: #000;"></div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer style="text-align:center; padding: 3.2rem 0; background: var(--theme-dark); color:#FFF; border-top: 1px solid var(--border-color); margin-top: 3.5rem;">
+    <div class="logo" style="font-size: 1.9rem; letter-spacing: 2px;">FLEXI<span style="color:var(--theme-yellow);">FIT</span></div>
+    <p style="color:var(--text-muted); margin-top:10px; font-weight: 700; font-size: 0.78rem; letter-spacing: 2px; text-transform: uppercase;">The Ultimate Fitness Ecosystem</p>
+    <div style="margin-top: 16px;">
+      <a href="terms.html" style="color: #666; text-decoration: none; font-size: 0.78rem; transition: 0.3s; font-weight: 600; letter-spacing: 1px;" onmouseover="this.style.color='var(--theme-yellow)'" onmouseout="this.style.color='#666'">TERMS & CONDITIONS</a>
+    </div>
+  </footer>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script>
+    const COACH_DATABASE = [
+      { id: 1, name: "SARAH JENKINS", spec: "Functional Mobility & Rehab Specialist", facility: "FlexiFit Movement Hub, JP Nagar, Bangalore", city: "Bangalore", lat: 12.9063, lng: 77.5857, rating: "4.9 / 5.0", rate: "₹3,800 / mo", status: "AVAILABLE TODAY" },
+      { id: 2, name: "VIKRAM SINGH", spec: "Hypertrophy & Heavy Lifting Specialist", facility: "FlexiFit Apex Studio, HSR Layout, Bangalore", city: "Bangalore", lat: 12.9121, lng: 77.6446, rating: "4.9 / 5.0", rate: "₹3,999 / mo", status: "AVAILABLE TODAY" },
+      { id: 3, name: "ROHAN MEHTA", spec: "Calisthenics & Bodyweight Strength", facility: "FlexiFit Calisthenics Hub, Koramangala, Bangalore", city: "Bangalore", lat: 12.9352, lng: 77.6245, rating: "4.8 / 5.0", rate: "₹3,200 / mo", status: "AVAILABLE TODAY" },
+      { id: 4, name: "ELENA ROSTOVA", spec: "Olympic Weightlifting Technical Coach", facility: "FlexiFit Arena, Indiranagar, Bangalore", city: "Bangalore", lat: 12.9784, lng: 77.6408, rating: "5.0 / 5.0", rate: "₹4,200 / mo", status: "AVAILABLE TODAY" },
+      { id: 5, name: "MARCUS VANCE", spec: "Head Strength & Powerlifting Coach", facility: "FlexiFit Performance Gym, Whitefield, Bangalore", city: "Bangalore", lat: 12.9698, lng: 77.7500, rating: "5.0 / 5.0", rate: "₹4,499 / mo", status: "AVAILABLE TODAY" },
+      { id: 6, name: "ALEX RIVERA", spec: "HIIT & Energy Systems Conditioning", facility: "FlexiFit Velocity Center, Bandra West, Mumbai", city: "Mumbai", lat: 19.0596, lng: 72.8295, rating: "4.8 / 5.0", rate: "₹3,200 / mo", status: "AVAILABLE TODAY" },
+      { id: 7, name: "NEHA SHARMA", spec: "Athletic Conditioning & Flexibility", facility: "FlexiFit Kinetic Arena, Powai, Mumbai", city: "Mumbai", lat: 19.1176, lng: 72.9060, rating: "4.8 / 5.0", rate: "₹3,499 / mo", status: "AVAILABLE TODAY" },
+      { id: 8, name: "ARJUN DAS", spec: "ACE Conditioning & Powerlifting", facility: "FlexiFit Central Facility, Connaught Place, Delhi", city: "Delhi", lat: 28.6315, lng: 77.2167, rating: "4.7 / 5.0", rate: "₹2,999 / mo", status: "AVAILABLE TODAY" },
+      { id: 9, name: "ANANYA VERMA", spec: "Fat Loss & Metabolic Scaling", facility: "FlexiFit Capital Studio, South Extension, Delhi", city: "Delhi", lat: 28.5684, lng: 77.2212, rating: "4.9 / 5.0", rate: "₹3,999 / mo", status: "AVAILABLE TODAY" },
+      { id: 10, name: "KENJI SATO", spec: "Endurance & Triathlete Specialist", facility: "FlexiFit Endurance Facility, Koregaon Park, Pune", city: "Pune", lat: 18.5362, lng: 73.8940, rating: "4.9 / 5.0", rate: "₹3,600 / mo", status: "AVAILABLE TODAY" }
+    ];
+
+    let pageMap = null;
+    let userLat = 12.8849;
+    let userLng = 77.5943;
+    let userMarker = null;
+    let coachMarkers = [];
+
+    // Pre-mapped Top Indian Localities & Hubs for Instant Zero-Latency Resolution
+    const REGIONAL_HUBS = {
+      "mumbai": { name: "Mumbai Hub", lat: 19.0760, lng: 72.8777 },
+      "bandra": { name: "Bandra West, Mumbai", lat: 19.0596, lng: 72.8295 },
+      "lower parel": { name: "Lower Parel, Mumbai", lat: 19.0000, lng: 72.8300 },
+      "juhu": { name: "Juhu, Mumbai", lat: 19.1075, lng: 72.8263 },
+      "andheri": { name: "Andheri, Mumbai", lat: 19.1197, lng: 72.8464 },
+      "powai": { name: "Powai, Mumbai", lat: 19.1176, lng: 72.9060 },
+      "delhi": { name: "Connaught Place, Delhi", lat: 28.6315, lng: 77.2167 },
+      "connaught place": { name: "Connaught Place, Delhi", lat: 28.6315, lng: 77.2167 },
+      "south extension": { name: "South Extension, Delhi", lat: 28.5684, lng: 77.2212 },
+      "bangalore": { name: "Indiranagar, Bangalore", lat: 12.9784, lng: 77.6408 },
+      "indiranagar": { name: "Indiranagar, Bangalore", lat: 12.9784, lng: 77.6408 },
+      "koramangala": { name: "Koramangala, Bangalore", lat: 12.9352, lng: 77.6245 },
+      "pune": { name: "Koregaon Park, Pune", lat: 18.5362, lng: 73.8940 },
+      "koregaon park": { name: "Koregaon Park, Pune", lat: 18.5362, lng: 73.8940 }
+    };
+
+    function calcDistKm(lat1, lon1, lat2, lon2) {
+      const R = 6371;
+      const dLat = (lat2 - lat1) * Math.PI / 180;
+      const dLon = (lon2 - lon1) * Math.PI / 180;
+      const a = Math.sin(dLat/2) * Math.sin(dLat/2) + Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) * Math.sin(dLon/2) * Math.sin(dLon/2);
+      return (R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a))).toFixed(1);
+    }
+
+    function initCoachLocator(lat, lng, locationLabel = "Bangalore Area") {
+      userLat = lat;
+      userLng = lng;
+
+      // Initialize or Pan Map
+      if (!pageMap) {
+        pageMap = L.map('page-map', { zoomControl: true }).setView([lat, lng], 13);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+          attribution: '&copy; OpenStreetMap contributors',
+          maxZoom: 19
+        }).addTo(pageMap);
+
+        // Click anywhere on map to pinpoint exact location
+        pageMap.on('click', function(e) {
+          initCoachLocator(e.latlng.lat, e.latlng.lng, `Custom Pin Point`);
+        });
+      } else {
+        pageMap.setView([lat, lng], 13);
+      }
+
+      // Remove previous user marker
+      if (userMarker) {
+        pageMap.removeLayer(userMarker);
+      }
+
+      // Add high-visibility, draggable user marker
+      const userIcon = L.divIcon({
+        className: '',
+        html: `
+          <div style="position:relative; display:flex; align-items:center; justify-content:center;">
+            <div style="width:22px; height:22px; border-radius:50%; background:#00FF66; border:3px solid #000; box-shadow:0 0 16px #00FF66;"></div>
+            <div style="position:absolute; width:44px; height:44px; border-radius:50%; background:rgba(0,255,102,0.25); animation:pulse 1.8s infinite;"></div>
+          </div>
+        `,
+        iconSize: [22, 22],
+        iconAnchor: [11, 11]
+      });
+
+      userMarker = L.marker([lat, lng], { icon: userIcon, draggable: true }).addTo(pageMap);
+      userMarker.bindPopup("<strong style='color:#000;'>📍 Your Exact Location</strong><br><span style='font-size:0.75rem; color:#555;'>Drag this pin to adjust anytime</span>").openPopup();
+
+      userMarker.on('dragend', function(e) {
+        const pos = e.target.getLatLng();
+        initCoachLocator(pos.lat, pos.lng, "Adjusted Pinpoint Position");
+      });
+
+      // Clear previous coach markers
+      coachMarkers.forEach(m => pageMap.removeLayer(m));
+      coachMarkers = [];
+
+      // Sort coaches by real distance
+      const sorted = COACH_DATABASE.map(c => ({
+        ...c,
+        distanceKm: Number(calcDistKm(lat, lng, c.lat, c.lng))
+      })).sort((a, b) => a.distanceKm - b.distanceKm);
+
+      // Render coach markers
+      sorted.forEach(c => {
+        const initials = c.name.split(' ').map(n=>n[0]).join('').slice(0,2);
+        const icon = L.divIcon({
+          className: '',
+          html: `<div style="background:#FFCE00; border-radius:50%; width:34px; height:34px; display:flex; align-items:center; justify-content:center; color:#000; font-weight:900; font-size:0.75rem; box-shadow:0 0 10px rgba(255,206,0,0.6);">${initials}</div>`,
+          iconSize: [34, 34],
+          iconAnchor: [17, 17]
+        });
+
+        const m = L.marker([c.lat, c.lng], { icon }).addTo(pageMap);
+        m.bindPopup(`
+          <div style="font-family:sans-serif; min-width:180px;">
+            <strong style="color:#000; font-size:0.95rem;">${c.name}</strong><br/>
+            <span style="color:#555; font-size:0.75rem;">${c.facility}</span><br/>
+            <div style="margin-top:6px; font-weight:bold; color:#008800; font-size:0.8rem;">📍 ${c.distanceKm} km from you • ⭐ ${c.rating}</div>
+            <a href="https://www.google.com/maps/search/?api=1&query=${c.lat},${c.lng}" target="_blank" style="display:inline-block; margin-top:6px; background:#000; color:#FFF; padding:4px 8px; font-size:0.7rem; border-radius:3px; text-decoration:none;">GET DIRECTIONS</a>
+          </div>
+        `);
+        coachMarkers.push(m);
+      });
+
+      // Render Coach List (closest first)
+      const listContainer = document.getElementById('page-coaches-list');
+      if (listContainer) {
+        listContainer.innerHTML = sorted.map((c, idx) => {
+          const initials = c.name.split(' ').map(n=>n[0]).join('').slice(0,2);
+          const isClosest = idx === 0;
+          return `
+            <div style="background:#000; border:1px solid ${isClosest ? 'var(--theme-yellow)' : '#222'}; border-radius:8px; padding:10px 12px; transition:border-color 0.2s; position:relative;">
+              ${isClosest ? '<span style="position:absolute; top:8px; right:10px; background:var(--theme-yellow); color:#000; font-size:0.6rem; font-weight:900; padding:2px 6px; border-radius:3px;">CLOSEST COACH</span>' : ''}
+              <div style="display:flex; gap:10px; align-items:flex-start;">
+                <div style="width:40px; height:40px; min-width:40px; border-radius:50%; background:var(--theme-yellow); display:flex; align-items:center; justify-content:center; color:#000; font-weight:900; font-size:0.95rem;">${initials}</div>
+                <div style="flex:1;">
+                  <div style="display:flex; justify-content:space-between; align-items:center; padding-right:${isClosest ? '80px' : '0'};">
+                    <strong style="color:#FFF; font-size:1rem; font-family:var(--font-heading);">${c.name}</strong>
+                  </div>
+                  <div style="color:var(--theme-yellow); font-size:0.72rem; font-weight:700;">${c.spec}</div>
+                  <div style="color:#888; font-size:0.68rem; margin-top:2px;">${c.facility}</div>
+                  <div style="color:#00FF66; font-size:0.75rem; font-weight:800; margin-top:4px;">📍 ${c.distanceKm} KM AWAY</div>
+                </div>
+              </div>
+              <div style="display:flex; justify-content:space-between; align-items:center; border-top:1px solid #1A1A1A; margin-top:8px; padding-top:6px;">
+                <span style="font-size:0.8rem; font-weight:bold; color:#FFF;">${c.rate}</span>
+                <div style="display:flex; gap:5px;">
+                  <a href="https://www.google.com/maps/search/?api=1&query=${c.lat},${c.lng}" target="_blank" style="padding:5px 10px; font-size:0.7rem; text-decoration:none; background:#222; color:#FFF; border-radius:4px; font-weight:700;">DIRECTIONS</a>
+                  <a href="dashboard.html" style="padding:5px 10px; font-size:0.7rem; text-decoration:none; background:var(--theme-yellow); color:#000; font-weight:800; border-radius:4px;">BOOK COACH</a>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    // Precise GPS Request Handler
+    function requestPreciseGPS() {
+      if ("geolocation" in navigator) {
+        navigator.geolocation.getCurrentPosition(
+          (pos) => {
+            initCoachLocator(pos.coords.latitude, pos.coords.longitude, "Your Exact GPS Position");
+          },
+          (err) => {
+            console.warn("High-accuracy GPS failed, trying fallback...", err);
+            // Fallback: Try with lower accuracy for Wi-Fi / IP triangulation
+            navigator.geolocation.getCurrentPosition(
+              (pos) => {
+                initCoachLocator(pos.coords.latitude, pos.coords.longitude, "Network Triangulated Location");
+              },
+              () => {
+                // IP Geolocation Fallback
+                fetchIPLocation();
+              },
+              { enableHighAccuracy: false, timeout: 8000 }
+            );
+          },
+          { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
+        );
+      } else {
+        fetchIPLocation();
+      }
+    }
+
+    // IP Geolocation Fallback
+    async function fetchIPLocation() {
+      try {
+        const res = await fetch('https://ipwho.is/');
+        const data = await res.json();
+        if (data && data.latitude && data.longitude) {
+          initCoachLocator(data.latitude, data.longitude, `${data.city || 'Regional'}, ${data.region || 'India'}`);
+          return;
+        }
+      } catch (e) {
+        console.warn("IP geolocation fallback error:", e);
+      }
+      initCoachLocator(userLat, userLng, "Bangalore Hub");
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      requestPreciseGPS();
+    });
+  </script>
+</body>
+</html>

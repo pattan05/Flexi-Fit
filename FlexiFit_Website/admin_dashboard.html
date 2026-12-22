@@ -1,0 +1,1475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FlexiFit | Admin Master Console</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    :root {
+      --theme-yellow: #FFCE00;
+      --theme-dark: #0A0A0A;
+      --theme-black: #000000;
+      --card-bg: #111111;
+      --card-inner: #161616;
+      --border-color: #222222;
+      --border-highlight: rgba(255, 206, 0, 0.35);
+      --text-main: #FFFFFF;
+      --text-muted: #8892B0;
+      --emerald-green: #00E676;
+      --soft-red: #FF5252;
+      --font-heading: 'Bebas Neue', sans-serif;
+      --font-body: 'Outfit', sans-serif;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      background-color: var(--theme-black);
+      color: var(--text-main);
+      font-family: var(--font-body);
+      min-height: 100vh;
+      overflow-x: hidden;
+      padding-top: 60px;
+    }
+
+    /* Top Navigation Taskbar */
+    .admin-navbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 60px;
+      background: rgba(10, 10, 10, 0.96);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 1.5rem;
+      z-index: 1000;
+    }
+
+    .brand-wrap {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand-logo {
+      font-family: var(--font-heading);
+      font-size: 1.6rem;
+      color: #FFF;
+      text-decoration: none;
+      letter-spacing: 1.5px;
+    }
+    .brand-logo span { color: var(--theme-yellow); }
+    .badge-admin-tag {
+      background: rgba(255, 206, 0, 0.15);
+      color: var(--theme-yellow);
+      border: 1px solid var(--theme-yellow);
+      font-size: 0.65rem;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 4px;
+      letter-spacing: 1px;
+    }
+
+    /* Admin Tab Controls */
+    .admin-tab-nav {
+      display: flex;
+      background: #141414;
+      border: 1px solid var(--border-color);
+      border-radius: 50px;
+      padding: 4px;
+      gap: 4px;
+    }
+    .admin-tab-btn {
+      background: transparent;
+      border: none;
+      color: #888;
+      font-family: var(--font-body);
+      font-weight: 700;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      padding: 6px 16px;
+      border-radius: 30px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .admin-tab-btn:hover { color: #FFF; }
+    .admin-tab-btn.active {
+      background: var(--theme-yellow);
+      color: #000;
+      box-shadow: 0 2px 10px rgba(255, 206, 0, 0.3);
+    }
+
+    .nav-right-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .link-role-switch {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: #AAA;
+      text-decoration: none;
+      border: 1px solid #333;
+      padding: 5px 12px;
+      border-radius: 4px;
+      transition: all 0.2s;
+    }
+    .link-role-switch:hover {
+      border-color: var(--theme-yellow);
+      color: var(--theme-yellow);
+    }
+
+    /* Layout & Viewport Sizing (Zero excessive scroll) */
+    .admin-container {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 1.2rem 1.5rem 2rem 1.5rem;
+    }
+
+    .tab-section {
+      display: none;
+      animation: fadeIn 0.25s ease-out;
+    }
+    .tab-section.active { display: block; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* 4-Stat Cards Row */
+    .stats-row-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1rem;
+      margin-bottom: 1.2rem;
+    }
+    @media (max-width: 900px) {
+      .stats-row-4 { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 500px) {
+      .stats-row-4 { grid-template-columns: 1fr; }
+    }
+
+    .stat-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 1.1rem 1.2rem;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .stat-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; width: 3px; height: 100%;
+      background: var(--border-color);
+    }
+    .stat-card.gold::before { background: var(--theme-yellow); }
+    .stat-card.emerald::before { background: var(--emerald-green); }
+    .stat-card.red::before { background: var(--soft-red); }
+    .stat-card.purple::before { background: #B388FF; }
+
+    .stat-title {
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+    .stat-value {
+      font-family: var(--font-heading);
+      font-size: 2.2rem;
+      color: #FFF;
+      line-height: 1.1;
+      margin: 4px 0;
+    }
+    .stat-subtext {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: #777;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .subtext-up { color: var(--emerald-green); }
+    .subtext-alert { color: var(--soft-red); }
+
+    /* Quick Actions Bar */
+    .quick-actions-bar {
+      background: #121212;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 0.8rem 1.2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 1.2rem;
+      flex-wrap: wrap;
+    }
+    .qa-label {
+      font-size: 0.75rem;
+      font-weight: 800;
+      color: var(--theme-yellow);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .qa-buttons {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .btn-qa {
+      background: #1C1C1C;
+      border: 1px solid #333;
+      color: #EEE;
+      font-family: var(--font-body);
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 6px 14px;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn-qa:hover {
+      background: var(--theme-yellow);
+      color: #000;
+      border-color: var(--theme-yellow);
+    }
+    .btn-qa-danger:hover {
+      background: var(--soft-red);
+      color: #FFF;
+      border-color: var(--soft-red);
+    }
+
+    /* 2-Column Split Layout */
+    .two-col-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.2rem;
+    }
+    @media (max-width: 900px) {
+      .two-col-grid { grid-template-columns: 1fr; }
+    }
+
+    /* 60/40 Split Layout for Payments */
+    .grid-60-40 {
+      display: grid;
+      grid-template-columns: 60% calc(40% - 1.2rem);
+      gap: 1.2rem;
+    }
+    @media (max-width: 960px) {
+      .grid-60-40 { grid-template-columns: 1fr; }
+    }
+
+    /* Panels */
+    .admin-panel {
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 1.2rem;
+      display: flex;
+      flex-direction: column;
+    }
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 0.8rem;
+      margin-bottom: 1rem;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+    .panel-title {
+      font-family: var(--font-heading);
+      font-size: 1.35rem;
+      color: #FFF;
+      letter-spacing: 1px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .panel-badge {
+      font-size: 0.68rem;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 4px;
+      text-transform: uppercase;
+    }
+
+    /* System Warning Cards */
+    .warning-card {
+      background: var(--card-inner);
+      border: 1px solid #282828;
+      border-left: 3px solid var(--soft-red);
+      border-radius: 6px;
+      padding: 1rem;
+      margin-bottom: 0.8rem;
+    }
+    .warning-card.churn { border-left-color: var(--theme-yellow); }
+    .warning-card.offapp { border-left-color: var(--soft-red); }
+    .warning-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+    .warning-tag {
+      font-size: 0.65rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      padding: 2px 6px;
+      border-radius: 3px;
+    }
+    .tag-churn { background: rgba(255, 206, 0, 0.15); color: var(--theme-yellow); }
+    .tag-offapp { background: rgba(255, 82, 82, 0.15); color: var(--soft-red); }
+    .warning-time { font-size: 0.68rem; color: #777; }
+    .warning-title { font-size: 0.88rem; font-weight: 800; color: #FFF; margin-bottom: 4px; }
+    .warning-desc { font-size: 0.78rem; color: #AAA; line-height: 1.4; margin-bottom: 8px; }
+    .warning-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    /* Action Buttons in Cards */
+    .btn-sm-action {
+      background: #202020;
+      border: 1px solid #383838;
+      color: #DDD;
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .btn-sm-action:hover {
+      background: var(--theme-yellow);
+      color: #000;
+      border-color: var(--theme-yellow);
+    }
+    .btn-sm-danger:hover {
+      background: var(--soft-red);
+      color: #FFF;
+      border-color: var(--soft-red);
+    }
+
+    /* Trainer Approval Cards */
+    .approval-card {
+      background: var(--card-inner);
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      padding: 1rem;
+      margin-bottom: 0.8rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .approval-avatar {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: var(--theme-yellow);
+      color: #000;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.05rem;
+      letter-spacing: -0.5px;
+      flex-shrink: 0;
+    }
+    .profile-avatar-chip {
+      border-radius: 50%;
+      background: var(--theme-yellow);
+      color: #000;
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      letter-spacing: -0.5px;
+      flex-shrink: 0;
+    }
+    .approval-info { flex: 1; }
+    .approval-name { font-size: 0.9rem; font-weight: 800; color: #FFF; }
+    .approval-spec { font-size: 0.72rem; color: var(--theme-yellow); font-weight: 700; }
+    .approval-creds { font-size: 0.7rem; color: #888; margin-top: 2px; }
+    .approval-btns { display: flex; gap: 6px; }
+    .btn-approve {
+      background: rgba(0, 230, 118, 0.15);
+      color: var(--emerald-green);
+      border: 1px solid var(--emerald-green);
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 6px 12px;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .btn-approve:hover { background: var(--emerald-green); color: #000; }
+    .btn-reject {
+      background: rgba(255, 82, 82, 0.12);
+      color: var(--soft-red);
+      border: 1px solid var(--soft-red);
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 6px 12px;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .btn-reject:hover { background: var(--soft-red); color: #FFF; }
+
+    /* Compact Scrollable Tables */
+    .table-responsive {
+      width: 100%;
+      overflow-x: auto;
+      max-height: 250px;
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      background: #080808;
+    }
+    .table-compact {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.78rem;
+    }
+    .table-compact th {
+      background: #141414;
+      color: var(--text-muted);
+      font-weight: 800;
+      text-transform: uppercase;
+      font-size: 0.68rem;
+      letter-spacing: 0.8px;
+      padding: 8px 12px;
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      border-bottom: 1px solid var(--border-color);
+    }
+    .table-compact td {
+      padding: 8px 12px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+      color: #CCC;
+    }
+    .table-compact tr:hover { background: rgba(255, 255, 255, 0.02); }
+
+    .status-badge {
+      display: inline-block;
+      font-size: 0.65rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      padding: 2px 7px;
+      border-radius: 3px;
+    }
+    .status-cleared { background: rgba(0, 230, 118, 0.15); color: var(--emerald-green); border: 1px solid var(--emerald-green); }
+    .status-pending { background: rgba(255, 206, 0, 0.15); color: var(--theme-yellow); border: 1px solid var(--theme-yellow); }
+    .status-disputed { background: rgba(255, 82, 82, 0.15); color: var(--soft-red); border: 1px solid var(--soft-red); }
+    .status-active { background: rgba(0, 230, 118, 0.12); color: var(--emerald-green); }
+    .status-paused { background: rgba(255, 206, 0, 0.12); color: var(--theme-yellow); }
+    .status-banned { background: rgba(255, 82, 82, 0.15); color: var(--soft-red); }
+
+    /* Dispute Resolution Cards */
+    .dispute-card {
+      background: var(--card-inner);
+      border: 1px solid var(--border-color);
+      border-left: 3px solid var(--soft-red);
+      border-radius: 6px;
+      padding: 0.9rem;
+      margin-bottom: 0.8rem;
+    }
+    .dispute-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.7rem;
+      color: #888;
+      margin-bottom: 4px;
+    }
+    .dispute-headline { font-size: 0.86rem; font-weight: 800; color: #FFF; margin-bottom: 4px; }
+    .dispute-detail { font-size: 0.76rem; color: #AAA; line-height: 1.35; margin-bottom: 8px; }
+
+    /* Tax Settlement Card */
+    .tax-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 6px 0;
+      font-size: 0.8rem;
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+    }
+    .tax-total {
+      display: flex;
+      justify-content: space-between;
+      padding: 10px 0 0 0;
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--emerald-green);
+    }
+
+    /* Leaderboard Grid */
+    .leaderboard-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1rem;
+      margin-bottom: 1.2rem;
+    }
+    @media (max-width: 900px) {
+      .leaderboard-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    .leader-card {
+      background: var(--card-inner);
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      padding: 0.9rem;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      position: relative;
+    }
+    .leader-rank {
+      position: absolute;
+      top: 6px;
+      right: 8px;
+      font-family: var(--font-heading);
+      font-size: 1.2rem;
+      color: var(--theme-yellow);
+    }
+    .leader-img {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid var(--theme-yellow);
+    }
+
+    /* Modal Styling */
+    .admin-modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.9);
+      backdrop-filter: blur(8px);
+      z-index: 3000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+    }
+    .admin-modal-overlay.active { display: flex; }
+    .admin-modal-box {
+      background: #111;
+      border: 1px solid var(--border-highlight);
+      border-radius: 10px;
+      max-width: 500px;
+      width: 100%;
+      padding: 1.5rem;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.9);
+      position: relative;
+    }
+    .modal-close-btn {
+      position: absolute;
+      top: 1rem;
+      right: 1rem;
+      background: transparent;
+      border: none;
+      color: #888;
+      font-size: 1.2rem;
+      cursor: pointer;
+    }
+    .modal-close-btn:hover { color: #FFF; }
+  </style>
+</head>
+<body>
+
+  <!-- Top Single-Line Navigation Taskbar -->
+  <header class="admin-navbar">
+    <div class="brand-wrap">
+      <a href="index.html" class="brand-logo">FLEXI<span>FIT</span></a>
+      <span class="badge-admin-tag">ADMIN MASTER</span>
+    </div>
+
+    <!-- 3 Main Tabs -->
+    <nav class="admin-tab-nav">
+      <button class="admin-tab-btn active" id="tab-btn-home" onclick="switchAdminTab('home')">Home Dashboard</button>
+      <button class="admin-tab-btn" id="tab-btn-payments" onclick="switchAdminTab('payments')">Payments & Money</button>
+      <button class="admin-tab-btn" id="tab-btn-directory" onclick="switchAdminTab('directory')">Members & Trainers</button>
+    </nav>
+
+    <!-- Navigation Actions -->
+    <div class="nav-right-actions">
+      <a href="auth.html" class="link-role-switch" style="border-color: #444; color: #AAA;">LOG OUT</a>
+    </div>
+  </header>
+
+  <main class="admin-container">
+
+    <!-- =========================================================================
+         SECTION A: MAIN HOME DASHBOARD
+         ========================================================================= -->
+    <section class="tab-section active" id="section-home">
+      
+      <!-- Top Stats (4 Equal Cards) -->
+      <div class="stats-row-4">
+        <div class="stat-card gold">
+          <span class="stat-title">Total Money in Vault</span>
+          <div class="stat-value" id="val-vault">₹48,92,400</div>
+          <div class="stat-subtext"><span class="subtext-up">+12.4%</span> escrow reserve secured</div>
+        </div>
+        <div class="stat-card emerald">
+          <span class="stat-title">Active Members</span>
+          <div class="stat-value" id="val-active-members">2,840</div>
+          <div class="stat-subtext"><span class="subtext-up">+84 this week</span> across all tiers</div>
+        </div>
+        <div class="stat-card purple">
+          <span class="stat-title">Pending Approvals</span>
+          <div class="stat-value" id="val-pending-approvals">3 Trainers</div>
+          <div class="stat-subtext">Action required below</div>
+        </div>
+        <div class="stat-card red">
+          <span class="stat-title">System Alerts</span>
+          <div class="stat-value" id="val-system-alerts">3 Warnings</div>
+          <div class="stat-subtext"><span class="subtext-alert">2 Churn • 1 Off-App</span></div>
+        </div>
+      </div>
+
+      <!-- Quick Actions Bar (Full-Width Row) -->
+      <div class="quick-actions-bar">
+        <div class="qa-label">
+          <span>QUICK ACTIONS</span>
+        </div>
+        <div class="qa-buttons">
+          <button class="btn-qa" onclick="handleDownloadReport()">Download Report</button>
+          <button class="btn-qa" onclick="openAddTrainerModal()">Add New Trainer</button>
+          <button class="btn-qa btn-qa-danger" id="btn-freeze-vault" onclick="toggleVaultFreeze()">Freeze Vault Withdrawals</button>
+          <button class="btn-qa" onclick="openBroadcastModal()">Broadcast System Notice</button>
+        </div>
+      </div>
+
+      <!-- Bottom Area (2 Columns) -->
+      <div class="two-col-grid">
+        
+        <!-- Left Column: System Warnings -->
+        <div class="admin-panel">
+          <div class="panel-header">
+            <h3 class="panel-title">SYSTEM <span>WARNINGS</span></h3>
+            <span class="panel-badge" style="background: rgba(255,82,82,0.15); color: var(--soft-red);" id="badge-warning-count">3 Active Flags</span>
+          </div>
+
+          <div id="warnings-feed">
+            <!-- Warning 1: Off-app payment -->
+            <div class="warning-card offapp" id="warn-1">
+              <div class="warning-top">
+                <span class="warning-tag tag-offapp">Off-App Payment Detection</span>
+                <span class="warning-time">12 mins ago</span>
+              </div>
+              <div class="warning-title">Trainer Shared Phone Number in Chat</div>
+              <div class="warning-desc">Trainer Vikram S. posted external WhatsApp details and requested UPI direct payment to client Rahul S.</div>
+              <div class="warning-actions">
+                <button class="btn-sm-action btn-sm-danger" onclick="resolveWarning('warn-1', 'Account flagged and payouts frozen')">Flag Account & Freeze</button>
+                <button class="btn-sm-action" onclick="resolveWarning('warn-1', 'Warning issued to trainer')">Issue Official Warning</button>
+                <button class="btn-sm-action" onclick="dismissWarning('warn-1')">Dismiss</button>
+              </div>
+            </div>
+
+            <!-- Warning 2: Member Churn Risk -->
+            <div class="warning-card churn" id="warn-2">
+              <div class="warning-top">
+                <span class="warning-tag tag-churn">Member Cancellation Risk</span>
+                <span class="warning-time">1 hour ago</span>
+              </div>
+              <div class="warning-title">Member Inactive for 14 Days (Pro Tier)</div>
+              <div class="warning-desc">Member Sneha K. hasn't logged sessions in 2 weeks. Risk score is 82%. Automated check-in recommended.</div>
+              <div class="warning-actions">
+                <button class="btn-sm-action" onclick="resolveWarning('warn-2', 'Check-in retention nudge triggered')">Trigger Check-In Nudge</button>
+                <button class="btn-sm-action" onclick="resolveWarning('warn-2', '1 Extra Session Credit added')">Gift 1 Session Credit</button>
+                <button class="btn-sm-action" onclick="dismissWarning('warn-2')">Dismiss</button>
+              </div>
+            </div>
+
+            <!-- Warning 3: Downgrade Intent -->
+            <div class="warning-card churn" id="warn-3">
+              <div class="warning-top">
+                <span class="warning-tag tag-churn">Downgrade Intent</span>
+                <span class="warning-time">3 hours ago</span>
+              </div>
+              <div class="warning-title">Elite Member Clicked Cancel Subscription</div>
+              <div class="warning-desc">Member Amit Verma clicked cancel on Elite tier citing lack of personalized check-ins from coach.</div>
+              <div class="warning-actions">
+                <button class="btn-sm-action" onclick="resolveWarning('warn-3', 'Reassigned to Head Coach Marcus')">Reassign to Head Coach</button>
+                <button class="btn-sm-action" onclick="resolveWarning('warn-3', 'Discount offer emailed')">Offer 20% Retention Discount</button>
+                <button class="btn-sm-action" onclick="dismissWarning('warn-3')">Dismiss</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Column: Trainer Approvals -->
+        <div class="admin-panel">
+          <div class="panel-header">
+            <h3 class="panel-title">TRAINER <span>APPROVALS</span></h3>
+            <span class="panel-badge" style="background: rgba(255,206,0,0.15); color: var(--theme-yellow);" id="badge-approval-count">3 Pending</span>
+          </div>
+
+          <div id="approvals-feed">
+            <!-- Applicant 1 -->
+            <div class="approval-card" id="appr-1">
+              <div class="approval-avatar">AV</div>
+              <div class="approval-info">
+                <div class="approval-name">Coach Anjali Verma</div>
+                <div class="approval-spec">Olympic Weightlifting & Mobility</div>
+                <div class="approval-creds">Certified USAW Level 2 • 8 Yrs Experience</div>
+              </div>
+              <div class="approval-btns">
+                <button class="btn-approve" onclick="approveTrainer('appr-1', 'Coach Anjali Verma')">Approve</button>
+                <button class="btn-reject" onclick="rejectTrainer('appr-1', 'Coach Anjali Verma')">Reject</button>
+              </div>
+            </div>
+
+            <!-- Applicant 2 -->
+            <div class="approval-card" id="appr-2">
+              <div class="approval-avatar">RC</div>
+              <div class="approval-info">
+                <div class="approval-name">Coach Ryan Cooper</div>
+                <div class="approval-spec">Calisthenics & Joint Rehabilitation</div>
+                <div class="approval-creds">NASM-CPT • DPT Specialization</div>
+              </div>
+              <div class="approval-btns">
+                <button class="btn-approve" onclick="approveTrainer('appr-2', 'Coach Ryan Cooper')">Approve</button>
+                <button class="btn-reject" onclick="rejectTrainer('appr-2', 'Coach Ryan Cooper')">Reject</button>
+              </div>
+            </div>
+
+            <!-- Applicant 3 -->
+            <div class="approval-card" id="appr-3">
+              <div class="approval-avatar">TS</div>
+              <div class="approval-info">
+                <div class="approval-name">Coach Tanya Sen</div>
+                <div class="approval-spec">Functional Posture & Core Specialist</div>
+                <div class="approval-creds">ACE Certified • 6 Yrs Clinic Experience</div>
+              </div>
+              <div class="approval-btns">
+                <button class="btn-approve" onclick="approveTrainer('appr-3', 'Coach Tanya Sen')">Approve</button>
+                <button class="btn-reject" onclick="rejectTrainer('appr-3', 'Coach Tanya Sen')">Reject</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- =========================================================================
+         SECTION B: PAYMENTS & MONEY
+         ========================================================================= -->
+    <section class="tab-section" id="section-payments">
+      
+      <!-- Top Stats (4 Cards) -->
+      <div class="stats-row-4">
+        <div class="stat-card gold">
+          <span class="stat-title">Monthly Revenue</span>
+          <div class="stat-value">₹12,45,000</div>
+          <div class="stat-subtext"><span class="subtext-up">↑ 18.2%</span> vs last month</div>
+        </div>
+        <div class="stat-card emerald">
+          <span class="stat-title">Our 15% Commission</span>
+          <div class="stat-value" id="val-platform-commission">₹1,86,750</div>
+          <div class="stat-subtext">Net platform fee captured</div>
+        </div>
+        <div class="stat-card purple">
+          <span class="stat-title">Paid Out Total</span>
+          <div class="stat-value">₹9,80,250</div>
+          <div class="stat-subtext">Transferred to trainer accounts</div>
+        </div>
+        <div class="stat-card red">
+          <span class="stat-title">Pending Disputes</span>
+          <div class="stat-value" id="val-pending-disputes">₹78,000</div>
+          <div class="stat-subtext"><span class="subtext-alert">2 Active Tickets</span></div>
+        </div>
+      </div>
+
+      <!-- Recent Transactions Table (Compact, Scrollable directly below top stats) -->
+      <div class="admin-panel" style="margin-bottom: 1.2rem;">
+        <div class="panel-header">
+          <h3 class="panel-title">RECENT <span>TRANSACTIONS</span></h3>
+          <span style="font-size: 0.72rem; color: #888;">Live Gateway Feed</span>
+        </div>
+        <div class="table-responsive">
+          <table class="table-compact">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Member</th>
+                <th>Trainer</th>
+                <th>Amount</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="transactions-tbody">
+              <tr>
+                <td>Oct 04, 2026</td>
+                <td><strong>Rahul Sharma</strong> (Pro Plan)</td>
+                <td>Coach Marcus Vance</td>
+                <td>₹3,999</td>
+                <td><span class="status-badge status-cleared">Cleared</span></td>
+              </tr>
+              <tr>
+                <td>Oct 04, 2026</td>
+                <td><strong>Pooja Hegde</strong> (Elite Plan)</td>
+                <td>Coach Vikram Singh</td>
+                <td>₹8,999</td>
+                <td><span class="status-badge status-cleared">Cleared</span></td>
+              </tr>
+              <tr>
+                <td>Oct 03, 2026</td>
+                <td><strong>Siddharth Rao</strong> (1-on-1 Session)</td>
+                <td>Coach Sarah Jenkins</td>
+                <td>₹2,500</td>
+                <td><span class="status-badge status-disputed">Disputed</span></td>
+              </tr>
+              <tr>
+                <td>Oct 03, 2026</td>
+                <td><strong>Arun Mehta</strong> (Basic Plan)</td>
+                <td>Coach Alex Rivera</td>
+                <td>₹1,499</td>
+                <td><span class="status-badge status-cleared">Cleared</span></td>
+              </tr>
+              <tr>
+                <td>Oct 02, 2026</td>
+                <td><strong>Karan Johar</strong> (Pro Plan)</td>
+                <td>Coach Marcus Vance</td>
+                <td>₹3,999</td>
+                <td><span class="status-badge status-pending">Pending</span></td>
+              </tr>
+              <tr>
+                <td>Oct 02, 2026</td>
+                <td><strong>Simran Kaur</strong> (Elite Plan)</td>
+                <td>Coach Elena Rostova</td>
+                <td>₹8,999</td>
+                <td><span class="status-badge status-cleared">Cleared</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Bottom Area (60/40 Horizontal Layout) -->
+      <div class="grid-60-40">
+        
+        <!-- Left: Dispute Resolution Center (60%) -->
+        <div class="admin-panel">
+          <div class="panel-header">
+            <h3 class="panel-title">DISPUTE <span>RESOLUTION CENTER</span></h3>
+            <span class="panel-badge" style="background: rgba(255,82,82,0.15); color: var(--soft-red);" id="badge-dispute-count">2 Active Claims</span>
+          </div>
+
+          <div id="disputes-feed">
+            <!-- Dispute 1 -->
+            <div class="dispute-card" id="disp-1">
+              <div class="dispute-meta">
+                <span>Ticket #D-842 • Member: Siddharth Rao</span>
+                <span style="color: var(--soft-red); font-weight: 700;">Claim: ₹2,500</span>
+              </div>
+              <div class="dispute-headline">Trainer No-Show on Live Video Check-in</div>
+              <div class="dispute-detail">Member claims trainer missed the scheduled 1-on-1 check-in on Oct 03. Trainer states network latency issue occurred.</div>
+              <div class="warning-actions">
+                <button class="btn-sm-action" style="background: rgba(0,230,118,0.15); color: var(--emerald-green); border-color: var(--emerald-green);" onclick="resolveDispute('disp-1', 'Full Refund Approved (₹2,500)')">Approve Full Refund</button>
+                <button class="btn-sm-action" onclick="resolveDispute('disp-1', '50/50 Session Credit Split (₹1,250 each)')">Split 50/50 Credit</button>
+                <button class="btn-sm-action btn-sm-danger" onclick="resolveDispute('disp-1', 'Dispute Denied (Session Rescheduled)')">Deny Claim</button>
+              </div>
+            </div>
+
+            <!-- Dispute 2 -->
+            <div class="dispute-card" id="disp-2">
+              <div class="dispute-meta">
+                <span>Ticket #D-839 • Member: Ananya Roy</span>
+                <span style="color: var(--theme-yellow); font-weight: 700;">Claim: ₹3,999</span>
+              </div>
+              <div class="dispute-headline">Accidental Auto-Renewal Request</div>
+              <div class="dispute-detail">Client claims subscription renewed automatically 1 day after requesting account freeze. 0 credits were utilized this cycle.</div>
+              <div class="warning-actions">
+                <button class="btn-sm-action" style="background: rgba(0,230,118,0.15); color: var(--emerald-green); border-color: var(--emerald-green);" onclick="resolveDispute('disp-2', 'Full Renewal Refund Issued (₹3,999)')">Approve Full Refund</button>
+                <button class="btn-sm-action" onclick="resolveDispute('disp-2', 'Converted to 45-day Freeze Credit')">Convert to Freeze Credit</button>
+                <button class="btn-sm-action btn-sm-danger" onclick="resolveDispute('disp-2', 'Dispute Denied (Policy Clause 4)')">Deny Claim</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Batch Settlement & Tax (40%) -->
+        <div class="admin-panel">
+          <div class="panel-header">
+            <h3 class="panel-title">BATCH <span>SETTLEMENT & TAX</span></h3>
+            <span style="font-size: 0.72rem; color: var(--emerald-green); font-weight: 800;">READY TO RELEASE</span>
+          </div>
+
+          <div style="background: var(--card-inner); border: 1px solid var(--border-color); border-radius: 6px; padding: 1rem; margin-bottom: 1rem;">
+            <div class="tax-row">
+              <span style="color:#AAA;">Gross Payout Pool:</span>
+              <strong style="color:#FFF;">₹8,24,000</strong>
+            </div>
+            <div class="tax-row">
+              <span style="color:var(--theme-yellow);">Our 15% Platform Commission:</span>
+              <strong style="color:var(--theme-yellow);">-₹1,23,600</strong>
+            </div>
+            <div class="tax-row">
+              <span style="color:#AAA;">TDS Withholding (1% Sec 194-O):</span>
+              <span style="color:#BBB;">-₹8,240</span>
+            </div>
+            <div class="tax-row">
+              <span style="color:#AAA;">GST on Platform Fee (18%):</span>
+              <span style="color:#BBB;">-₹22,248</span>
+            </div>
+            <div class="tax-total">
+              <span>Net Trainer Transfer:</span>
+              <span>₹6,69,912</span>
+            </div>
+          </div>
+
+          <p style="font-size: 0.75rem; color: #888; line-height: 1.4; margin-bottom: 1.2rem;">
+            Batches are dispatched via automated bank IMPS/NEFT gateway. Funds typically reflect in coach accounts within 2 hours.
+          </p>
+
+          <button class="btn btn-primary w-100" id="btn-release-batch" onclick="releasePayoutBatch()" style="padding: 10px; font-size: 0.82rem;">
+            RELEASE PAYOUT BATCH (₹6,69,912)
+          </button>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- =========================================================================
+         SECTION C: MEMBERS & TRAINERS DIRECTORY
+         ========================================================================= -->
+    <section class="tab-section" id="section-directory">
+      
+      <!-- Top Area: Trainer Leaderboard -->
+      <div class="admin-panel" style="margin-bottom: 1.2rem;">
+        <div class="panel-header">
+          <h3 class="panel-title">TOP COACH <span>LEADERBOARD</span></h3>
+          <span style="font-size: 0.72rem; color: var(--theme-yellow); font-weight: 800;">CURRENT MONTH RANKINGS</span>
+        </div>
+
+        <div class="leaderboard-grid">
+          <!-- Rank 1 -->
+          <div class="leader-card">
+            <span class="leader-rank">#1</span>
+            <div class="profile-avatar-chip" style="width:44px; height:44px; font-size:1.05rem;">MV</div>
+            <div>
+              <div style="font-size: 0.88rem; font-weight: 800; color: #FFF;">Coach Marcus Vance</div>
+              <div style="font-size: 0.7rem; color: var(--theme-yellow); font-weight: 700;">Powerlifting & Strength</div>
+              <div style="font-size: 0.68rem; color: #888;">24 Clients • Rating: 4.98 / 5.0</div>
+            </div>
+          </div>
+
+          <!-- Rank 2 -->
+          <div class="leader-card">
+            <span class="leader-rank">#2</span>
+            <div class="profile-avatar-chip" style="width:44px; height:44px; font-size:1.05rem;">SJ</div>
+            <div>
+              <div style="font-size: 0.88rem; font-weight: 800; color: #FFF;">Coach Sarah Jenkins</div>
+              <div style="font-size: 0.7rem; color: var(--theme-yellow); font-weight: 700;">Mobility & Rehab</div>
+              <div style="font-size: 0.68rem; color: #888;">21 Clients • Rating: 4.95 / 5.0</div>
+            </div>
+          </div>
+
+          <!-- Rank 3 -->
+          <div class="leader-card">
+            <span class="leader-rank">#3</span>
+            <div class="profile-avatar-chip" style="width:44px; height:44px; font-size:1.05rem;">VS</div>
+            <div>
+              <div style="font-size: 0.88rem; font-weight: 800; color: #FFF;">Coach Vikram Singh</div>
+              <div style="font-size: 0.7rem; color: var(--theme-yellow); font-weight: 700;">Hypertrophy Architecture</div>
+              <div style="font-size: 0.68rem; color: #888;">18 Clients • Rating: 4.92 / 5.0</div>
+            </div>
+          </div>
+
+          <!-- Rank 4 -->
+          <div class="leader-card">
+            <span class="leader-rank">#4</span>
+            <div class="profile-avatar-chip" style="width:44px; height:44px; font-size:1.05rem;">AR</div>
+            <div>
+              <div style="font-size: 0.88rem; font-weight: 800; color: #FFF;">Coach Alex Rivera</div>
+              <div style="font-size: 0.7rem; color: var(--theme-yellow); font-weight: 700;">HIIT & Energy Systems</div>
+              <div style="font-size: 0.68rem; color: #888;">16 Clients • Rating: 4.89 / 5.0</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Area: All Accounts Table -->
+      <div class="admin-panel">
+        <div class="panel-header" style="flex-wrap: wrap; gap: 10px;">
+          <h3 class="panel-title">ALL ACCOUNTS <span>DIRECTORY</span></h3>
+          <div style="display: flex; gap: 10px; align-items: center;">
+            <input type="text" id="directory-search" placeholder="Search members or coaches..." oninput="filterDirectory()" style="padding: 6px 12px; background: #080808; border: 1px solid var(--border-color); color: #FFF; font-size: 0.75rem; border-radius: 4px; outline: none; width: 220px;">
+            <select id="directory-filter-role" onchange="filterDirectory()" style="padding: 6px 10px; background: #080808; border: 1px solid var(--border-color); color: #FFF; font-size: 0.75rem; border-radius: 4px; outline: none;">
+              <option value="all">All Roles</option>
+              <option value="member">Members</option>
+              <option value="trainer">Trainers</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="table-responsive" style="max-height: 380px;">
+          <table class="table-compact">
+            <thead>
+              <tr>
+                <th>User Name</th>
+                <th>Role</th>
+                <th>Plan / Specialty</th>
+                <th>Status</th>
+                <th style="text-align: right;">Administrative Actions</th>
+              </tr>
+            </thead>
+            <tbody id="directory-tbody">
+              <!-- Account 1 -->
+              <tr id="user-row-1" data-name="rahul sharma" data-role="member">
+                <td>
+                  <div style="display:flex; align-items:center; gap:10px;">
+                    <div class="profile-avatar-chip" style="width:36px; height:36px; font-size:0.8rem;">RS</div>
+                    <div><strong>Rahul Sharma</strong><br><span style="font-size:0.7rem; color:#777;">rahul.s@example.com</span></div>
+                  </div>
+                </td>
+                <td><span style="font-size:0.72rem; color:#AAA;">Member</span></td>
+                <td><span style="color:var(--theme-yellow); font-weight:700;">Pro Tier (15 S.)</span></td>
+                <td><span class="status-badge status-active" id="user-status-1">Active</span></td>
+                <td style="text-align: right;">
+                  <button class="btn-sm-action" onclick="loginAsUser('Rahul Sharma', 'Member')">Log in as user</button>
+                  <button class="btn-sm-action" onclick="pauseSilently(1, 'Rahul Sharma')">Pause Silently</button>
+                  <button class="btn-sm-action btn-sm-danger" onclick="banUser(1, 'Rahul Sharma')">Ban</button>
+                </td>
+              </tr>
+
+              <!-- Account 2 -->
+              <tr id="user-row-2" data-name="marcus vance" data-role="trainer">
+                <td>
+                  <div style="display:flex; align-items:center; gap:10px;">
+                    <div class="profile-avatar-chip" style="width:36px; height:36px; font-size:0.8rem;">MV</div>
+                    <div><strong>Coach Marcus Vance</strong><br><span style="font-size:0.7rem; color:#777;">marcus.coach@flexifit.com</span></div>
+                  </div>
+                </td>
+                <td><span style="font-size:0.72rem; color:var(--theme-yellow); font-weight:700;">Trainer</span></td>
+                <td>Head Strength & Powerlifting</td>
+                <td><span class="status-badge status-active" id="user-status-2">Active</span></td>
+                <td style="text-align: right;">
+                  <button class="btn-sm-action" onclick="loginAsUser('Coach Marcus Vance', 'Trainer')">Log in as user</button>
+                  <button class="btn-sm-action" onclick="pauseSilently(2, 'Coach Marcus Vance')">Pause Silently</button>
+                  <button class="btn-sm-action btn-sm-danger" onclick="banUser(2, 'Coach Marcus Vance')">Ban</button>
+                </td>
+              </tr>
+
+              <!-- Account 3 -->
+              <tr id="user-row-3" data-name="ananya patel" data-role="member">
+                <td>
+                  <div style="display:flex; align-items:center; gap:10px;">
+                    <div class="profile-avatar-chip" style="width:36px; height:36px; font-size:0.8rem;">AP</div>
+                    <div><strong>Ananya Patel</strong><br><span style="font-size:0.7rem; color:#777;">ananya.p@example.com</span></div>
+                  </div>
+                </td>
+                <td><span style="font-size:0.72rem; color:#AAA;">Member</span></td>
+                <td><span style="color:#C084FC; font-weight:700;">Elite Apex (Unlimited)</span></td>
+                <td><span class="status-badge status-active" id="user-status-3">Active</span></td>
+                <td style="text-align: right;">
+                  <button class="btn-sm-action" onclick="loginAsUser('Ananya Patel', 'Member')">Log in as user</button>
+                  <button class="btn-sm-action" onclick="pauseSilently(3, 'Ananya Patel')">Pause Silently</button>
+                  <button class="btn-sm-action btn-sm-danger" onclick="banUser(3, 'Ananya Patel')">Ban</button>
+                </td>
+              </tr>
+
+              <!-- Account 4 -->
+              <tr id="user-row-4" data-name="sarah jenkins" data-role="trainer">
+                <td>
+                  <div style="display:flex; align-items:center; gap:10px;">
+                    <div class="profile-avatar-chip" style="width:36px; height:36px; font-size:0.8rem;">SJ</div>
+                    <div><strong>Coach Sarah Jenkins</strong><br><span style="font-size:0.7rem; color:#777;">sarah.j@flexifit.com</span></div>
+                  </div>
+                </td>
+                <td><span style="font-size:0.72rem; color:var(--theme-yellow); font-weight:700;">Trainer</span></td>
+                <td>Mobility & Physical Therapy</td>
+                <td><span class="status-badge status-active" id="user-status-4">Active</span></td>
+                <td style="text-align: right;">
+                  <button class="btn-sm-action" onclick="loginAsUser('Coach Sarah Jenkins', 'Trainer')">Log in as user</button>
+                  <button class="btn-sm-action" onclick="pauseSilently(4, 'Coach Sarah Jenkins')">Pause Silently</button>
+                  <button class="btn-sm-action btn-sm-danger" onclick="banUser(4, 'Coach Sarah Jenkins')">Ban</button>
+                </td>
+              </tr>
+
+              <!-- Account 5 -->
+              <tr id="user-row-5" data-name="vikram singh" data-role="trainer">
+                <td>
+                  <div style="display:flex; align-items:center; gap:10px;">
+                    <div class="profile-avatar-chip" style="width:36px; height:36px; font-size:0.8rem;">VS</div>
+                    <div><strong>Coach Vikram Singh</strong><br><span style="font-size:0.7rem; color:#777;">vikram.s@flexifit.com</span></div>
+                  </div>
+                </td>
+                <td><span style="font-size:0.72rem; color:var(--theme-yellow); font-weight:700;">Trainer</span></td>
+                <td>Hypertrophy Architecture</td>
+                <td><span class="status-badge status-active" id="user-status-5">Active</span></td>
+                <td style="text-align: right;">
+                  <button class="btn-sm-action" onclick="loginAsUser('Coach Vikram Singh', 'Trainer')">Log in as user</button>
+                  <button class="btn-sm-action" onclick="pauseSilently(5, 'Coach Vikram Singh')">Pause Silently</button>
+                  <button class="btn-sm-action btn-sm-danger" onclick="banUser(5, 'Coach Vikram Singh')">Ban</button>
+                </td>
+              </tr>
+
+              <!-- Account 6 -->
+              <tr id="user-row-6" data-name="karan mehta" data-role="member">
+                <td>
+                  <div style="display:flex; align-items:center; gap:10px;">
+                    <div class="profile-avatar-chip" style="width:36px; height:36px; font-size:0.8rem;">KM</div>
+                    <div><strong>Karan Mehta</strong><br><span style="font-size:0.7rem; color:#777;">karan.m@example.com</span></div>
+                  </div>
+                </td>
+                <td><span style="font-size:0.72rem; color:#AAA;">Member</span></td>
+                <td>Basic Tier (5 S.)</td>
+                <td><span class="status-badge status-active" id="user-status-6">Active</span></td>
+                <td style="text-align: right;">
+                  <button class="btn-sm-action" onclick="loginAsUser('Karan Mehta', 'Member')">Log in as user</button>
+                  <button class="btn-sm-action" onclick="pauseSilently(6, 'Karan Mehta')">Pause Silently</button>
+                  <button class="btn-sm-action btn-sm-danger" onclick="banUser(6, 'Karan Mehta')">Ban</button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Add Trainer Modal -->
+  <div class="admin-modal-overlay" id="modal-add-trainer">
+    <div class="admin-modal-box">
+      <button class="modal-close-btn" onclick="closeModal('modal-add-trainer')">✕</button>
+      <h3 style="font-family: var(--font-heading); font-size: 1.6rem; color: #FFF; margin-bottom: 0.5rem;">ADD NEW <span>TRAINER</span></h3>
+      <p style="font-size: 0.78rem; color: var(--text-muted); margin-bottom: 1.2rem;">Register an accredited specialist directly into the FlexiFit coaching network.</p>
+
+      <form onsubmit="handleAddTrainerSubmit(event)">
+        <div style="margin-bottom: 0.8rem;">
+          <label style="display:block; font-size:0.7rem; font-weight:800; color:#888; text-transform:uppercase; margin-bottom:4px;">Trainer Full Name</label>
+          <input type="text" id="new-trainer-name" required placeholder="e.g. Coach David Miller" style="width:100%; padding:8px 12px; background:#080808; border:1px solid var(--border-color); color:#FFF; font-size:0.82rem; border-radius:4px; outline:none;">
+        </div>
+        <div style="margin-bottom: 0.8rem;">
+          <label style="display:block; font-size:0.7rem; font-weight:800; color:#888; text-transform:uppercase; margin-bottom:4px;">Primary Specialty</label>
+          <input type="text" id="new-trainer-spec" required placeholder="e.g. Kettlebell Dynamics & Power" style="width:100%; padding:8px 12px; background:#080808; border:1px solid var(--border-color); color:#FFF; font-size:0.82rem; border-radius:4px; outline:none;">
+        </div>
+        <div style="margin-bottom: 0.8rem;">
+          <label style="display:block; font-size:0.7rem; font-weight:800; color:#888; text-transform:uppercase; margin-bottom:4px;">Certifications / Creds</label>
+          <input type="text" id="new-trainer-creds" required placeholder="e.g. CSCS, RKC Master Trainer" style="width:100%; padding:8px 12px; background:#080808; border:1px solid var(--border-color); color:#FFF; font-size:0.82rem; border-radius:4px; outline:none;">
+        </div>
+        <button type="submit" class="btn btn-primary w-100" style="padding: 10px; font-size: 0.8rem; margin-top: 0.5rem;">CREATE TRAINER PROFILE</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Broadcast Notice Modal -->
+  <div class="admin-modal-overlay" id="modal-broadcast">
+    <div class="admin-modal-box">
+      <button class="modal-close-btn" onclick="closeModal('modal-broadcast')">✕</button>
+      <h3 style="font-family: var(--font-heading); font-size: 1.6rem; color: #FFF; margin-bottom: 0.5rem;">SYSTEM <span>BROADCAST NOTICE</span></h3>
+      <p style="font-size: 0.78rem; color: var(--text-muted); margin-bottom: 1.2rem;">Push an urgent announcement across all active member & coach app decks.</p>
+
+      <form onsubmit="handleBroadcastSubmit(event)">
+        <div style="margin-bottom: 0.8rem;">
+          <label style="display:block; font-size:0.7rem; font-weight:800; color:#888; text-transform:uppercase; margin-bottom:4px;">Notice Headline</label>
+          <input type="text" id="broadcast-headline" required placeholder="e.g. Scheduled Gateway Maintenance Tonight @ 2:00 AM" style="width:100%; padding:8px 12px; background:#080808; border:1px solid var(--border-color); color:#FFF; font-size:0.82rem; border-radius:4px; outline:none;">
+        </div>
+        <div style="margin-bottom: 0.8rem;">
+          <label style="display:block; font-size:0.7rem; font-weight:800; color:#888; text-transform:uppercase; margin-bottom:4px;">Announcement Body</label>
+          <textarea id="broadcast-body" rows="3" required placeholder="Type notice details here..." style="width:100%; padding:8px 12px; background:#080808; border:1px solid var(--border-color); color:#FFF; font-size:0.82rem; border-radius:4px; outline:none; resize:none;"></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary w-100" style="padding: 10px; font-size: 0.8rem; margin-top: 0.5rem;">PUSH BROADCAST NOTICE</button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    /* =========================================================================
+       TAB SWITCHING ENGINE
+       ========================================================================= */
+    function switchAdminTab(tabKey) {
+      document.querySelectorAll('.admin-tab-btn').forEach(btn => btn.classList.remove('active'));
+      document.querySelectorAll('.tab-section').forEach(sec => sec.classList.remove('active'));
+
+      const btn = document.getElementById(`tab-btn-${tabKey}`);
+      const sec = document.getElementById(`section-${tabKey}`);
+      if (btn && sec) {
+        btn.classList.add('active');
+        sec.classList.add('active');
+      }
+    }
+
+    /* =========================================================================
+       SECTION A ACTIONS: QUICK ACTIONS & WARNINGS & APPROVALS
+       ========================================================================= */
+    let vaultFrozen = false;
+
+    function handleDownloadReport() {
+      const summary = {
+        generatedAt: new Date().toISOString(),
+        vaultTotal: "₹48,92,400",
+        activeMembers: 2840,
+        monthlyRevenue: "₹12,45,000",
+        platformCommission15: "₹1,86,750",
+        payoutsPending: "₹6,69,912"
+      };
+      const blob = new Blob([JSON.stringify(summary, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `FlexiFit_Financial_Audit_${new Date().toISOString().slice(0,10)}.json`;
+      a.click();
+      alert('Financial Audit Report generated and downloaded successfully!');
+    }
+
+    function toggleVaultFreeze() {
+      vaultFrozen = !vaultFrozen;
+      const btn = document.getElementById('btn-freeze-vault');
+      if (vaultFrozen) {
+        btn.innerText = 'VAULT WITHDRAWALS FROZEN (Click to Unfreeze)';
+        btn.style.background = 'var(--soft-red)';
+        btn.style.color = '#FFF';
+        alert('EMERGENCY LOCKDOWN ACTIVATED: All bank transfers, API payouts, and card withdrawals are halted.');
+      } else {
+        btn.innerText = 'Freeze Vault Withdrawals';
+        btn.style.background = '#1C1C1C';
+        btn.style.color = '#EEE';
+        alert('Vault Lockdown Lifted: Normal gateway payouts restored.');
+      }
+    }
+
+    function resolveWarning(id, actionText) {
+      const card = document.getElementById(id);
+      if (card) {
+        card.style.opacity = '0.5';
+        card.innerHTML = `<div style="font-size:0.8rem; color:var(--emerald-green); font-weight:800; padding:10px;">RESOLVED: ${actionText}</div>`;
+        setTimeout(() => {
+          card.remove();
+          updateAlertCounts();
+        }, 1200);
+      }
+    }
+
+    function dismissWarning(id) {
+      const card = document.getElementById(id);
+      if (card) {
+        card.remove();
+        updateAlertCounts();
+      }
+    }
+
+    function updateAlertCounts() {
+      const count = document.querySelectorAll('#warnings-feed .warning-card').length;
+      document.getElementById('badge-warning-count').innerText = `${count} Active Flags`;
+      document.getElementById('val-system-alerts').innerText = `${count} Warnings`;
+    }
+
+    function approveTrainer(id, name) {
+      const card = document.getElementById(id);
+      if (card) {
+        card.style.opacity = '0.5';
+        card.innerHTML = `<div style="font-size:0.85rem; color:var(--emerald-green); font-weight:800; padding:12px;">${name.toUpperCase()} APPROVED & ACTIVATED</div>`;
+        setTimeout(() => {
+          card.remove();
+          updateApprovalCounts();
+        }, 1200);
+      }
+    }
+
+    function rejectTrainer(id, name) {
+      if (confirm(`Reject applicant ${name}? Notification email will be dispatched.`)) {
+        const card = document.getElementById(id);
+        if (card) {
+          card.remove();
+          updateApprovalCounts();
+        }
+      }
+    }
+
+    function updateApprovalCounts() {
+      const count = document.querySelectorAll('#approvals-feed .approval-card').length;
+      document.getElementById('badge-approval-count').innerText = `${count} Pending`;
+      document.getElementById('val-pending-approvals').innerText = `${count} Trainers`;
+    }
+
+    /* =========================================================================
+       SECTION B ACTIONS: DISPUTES & BATCH SETTLEMENT
+       ========================================================================= */
+    function resolveDispute(id, outcome) {
+      const card = document.getElementById(id);
+      if (card) {
+        card.style.opacity = '0.5';
+        card.innerHTML = `<div style="font-size:0.85rem; color:var(--emerald-green); font-weight:800; padding:12px;">TICKET CLOSED: ${outcome}</div>`;
+        setTimeout(() => {
+          card.remove();
+          const remaining = document.querySelectorAll('#disputes-feed .dispute-card').length;
+          document.getElementById('badge-dispute-count').innerText = `${remaining} Active Claims`;
+          document.getElementById('val-pending-disputes').innerText = remaining === 0 ? '₹0' : '₹3,999';
+        }, 1200);
+      }
+    }
+
+    function releasePayoutBatch() {
+      if (vaultFrozen) {
+        return alert('Cannot release payouts while Vault Lockdown is active! Unfreeze vault first.');
+      }
+      if (confirm('Authorize batch payout release of ₹6,69,912 to 24 certified coaches via IMPS?')) {
+        const btn = document.getElementById('btn-release-batch');
+        btn.disabled = true;
+        btn.innerText = 'DISPATCHING TO GATEWAY...';
+        btn.style.background = '#333';
+        btn.style.color = '#888';
+
+        setTimeout(() => {
+          btn.innerText = 'BATCH TRANSFERRED (REF: TXN_8849204)';
+          btn.style.background = 'rgba(0, 230, 118, 0.2)';
+          btn.style.color = 'var(--emerald-green)';
+          btn.style.border = '1px solid var(--emerald-green)';
+          alert('Batch release successful! Bank confirmation reference TXN_8849204 logged in ledger.');
+        }, 1200);
+      }
+    }
+
+    /* =========================================================================
+       SECTION C ACTIONS: USER DIRECTORY
+       ========================================================================= */
+    function filterDirectory() {
+      const q = (document.getElementById('directory-search').value || '').toLowerCase();
+      const role = document.getElementById('directory-filter-role').value;
+      const rows = document.querySelectorAll('#directory-tbody tr');
+
+      rows.forEach(r => {
+        const name = r.getAttribute('data-name');
+        const rRole = r.getAttribute('data-role');
+        const matchesQ = name.includes(q);
+        const matchesRole = role === 'all' || rRole === role;
+        r.style.display = matchesQ && matchesRole ? '' : 'none';
+      });
+    }
+
+    function loginAsUser(name, role) {
+      alert(`ADMIN IMPERSONATION: Launching interactive terminal as "${name}" (${role}). Local session token generated.`);
+      if (role.toLowerCase() === 'trainer') {
+        window.location.href = 'trainer_dashboard.html';
+      } else {
+        window.location.href = 'dashboard.html';
+      }
+    }
+
+    function pauseSilently(id, name) {
+      const badge = document.getElementById(`user-status-${id}`);
+      if (!badge) return;
+
+      if (badge.innerText.includes('Paused')) {
+        badge.innerText = 'Active';
+        badge.className = 'status-badge status-active';
+        alert(`Account for ${name} is now ACTIVE. Restored to global directories.`);
+      } else {
+        badge.innerText = 'Silently Paused';
+        badge.className = 'status-badge status-paused';
+        alert(`STEALTH PAUSE APPLIED: ${name} is hidden from public client search and discovery. No alert email was sent to user.`);
+      }
+    }
+
+    function banUser(id, name) {
+      const badge = document.getElementById(`user-status-${id}`);
+      if (!badge) return;
+
+      if (badge.innerText.includes('Banned')) {
+        badge.innerText = 'Active';
+        badge.className = 'status-badge status-active';
+        alert(`Ban revoked for ${name}.`);
+      } else {
+        if (confirm(`Are you sure you want to permanently BAN ${name}? Their terminal access will be revoked immediately.`)) {
+          badge.innerText = 'Banned';
+          badge.className = 'status-badge status-banned';
+          alert(`USER BANNED: ${name} access terminated. Session tokens destroyed.`);
+        }
+      }
+    }
+
+    /* =========================================================================
+       MODAL CONTROLLERS
+       ========================================================================= */
+    function openAddTrainerModal() {
+      document.getElementById('modal-add-trainer').classList.add('active');
+    }
+
+    function openBroadcastModal() {
+      document.getElementById('modal-broadcast').classList.add('active');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('active');
+    }
+
+    function handleAddTrainerSubmit(e) {
+      e.preventDefault();
+      const name = document.getElementById('new-trainer-name').value.trim();
+      const spec = document.getElementById('new-trainer-spec').value.trim();
+      const creds = document.getElementById('new-trainer-creds').value.trim();
+      if (!name) return;
+
+      const tbody = document.getElementById('directory-tbody');
+      const newId = Date.now();
+      const newRow = document.createElement('tr');
+      newRow.id = `user-row-${newId}`;
+      newRow.setAttribute('data-name', name.toLowerCase());
+      newRow.setAttribute('data-role', 'trainer');
+      newRow.innerHTML = `
+        <td><strong>${name}</strong><br><span style="font-size:0.7rem; color:#777;">${creds}</span></td>
+        <td><span style="font-size:0.72rem; color:var(--theme-yellow); font-weight:700;">Trainer</span></td>
+        <td>${spec}</td>
+        <td><span class="status-badge status-active" id="user-status-${newId}">Active</span></td>
+        <td style="text-align: right;">
+          <button class="btn-sm-action" onclick="loginAsUser('${name}', 'Trainer')">Log in as user</button>
+          <button class="btn-sm-action" onclick="pauseSilently('${newId}', '${name}')">Pause Silently</button>
+          <button class="btn-sm-action btn-sm-danger" onclick="banUser('${newId}', '${name}')">Ban</button>
+        </td>
+      `;
+      tbody.prepend(newRow);
+
+      closeModal('modal-add-trainer');
+      document.getElementById('new-trainer-name').value = '';
+      document.getElementById('new-trainer-spec').value = '';
+      document.getElementById('new-trainer-creds').value = '';
+      alert(`Trainer ${name} successfully enrolled and verified! Profile is now active in directory.`);
+    }
+
+    function handleBroadcastSubmit(e) {
+      e.preventDefault();
+      const headline = document.getElementById('broadcast-headline').value.trim();
+      closeModal('modal-broadcast');
+      document.getElementById('broadcast-headline').value = '';
+      document.getElementById('broadcast-body').value = '';
+      alert(`BROADCAST DISPATCHED: "${headline}" pushed to all active client & coach decks.`);
+    }
+
+    // Modal background click close
+    document.querySelectorAll('.admin-modal-overlay').forEach(overlay => {
+      overlay.addEventListener('click', (e) => {
+        if (e.target === overlay) overlay.classList.remove('active');
+      });
+    });
+
+    // Escape key modal close
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        document.querySelectorAll('.admin-modal-overlay').forEach(m => m.classList.remove('active'));
+      }
+    });
+  </script>
+</body>
+</html>

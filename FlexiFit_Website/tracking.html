@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FlexiFit | Coach Locator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <style>
+    body, html { margin: 0; padding: 0; height: 100%; background: #000; overflow: hidden; font-family: var(--font-body); }
+    
+    #map { 
+      width: 100%; 
+      height: 100vh; 
+      z-index: 1; 
+      background: #000;
+    }
+
+    .locator-overlay {
+      position: absolute;
+      top: 20px;
+      left: 20px;
+      z-index: 1000;
+      width: 440px;
+      max-height: calc(100vh - 40px);
+      background: rgba(15, 15, 15, 0.95);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 1.5rem;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.9);
+      display: flex;
+      flex-direction: column;
+      color: #fff;
+      overflow-y: auto;
+    }
+
+    .header-box { text-align: left; margin-bottom: 1rem; border-bottom: 1px solid #222; padding-bottom: 1rem; }
+    
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(0, 255, 102, 0.12);
+      color: #00FF66;
+      border: 1px solid #00FF66;
+      font-size: 0.75rem;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 4px;
+      text-transform: uppercase;
+    }
+
+    .coach-card {
+      background: #000;
+      border: 1px solid #222;
+      border-radius: 10px;
+      padding: 1.2rem;
+      margin-bottom: 1rem;
+      transition: all 0.2s ease;
+    }
+    .coach-card:hover { border-color: var(--theme-yellow); }
+
+    .trainer-pin-icon {
+      width: 42px; height: 42px;
+      background: #000;
+      border: 2px solid var(--theme-yellow);
+      border-radius: 50%;
+      overflow: hidden;
+    }
+    .trainer-pin-icon img { width: 100%; height: 100%; object-fit: cover; }
+
+    #back-btn {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      z-index: 1000;
+      background: #000;
+      color: #fff;
+      border: 1px solid var(--theme-yellow);
+      padding: 0.8rem 1.5rem;
+      border-radius: 6px;
+      text-decoration: none;
+      font-family: var(--font-heading);
+      letter-spacing: 1px;
+      font-size: 1.1rem;
+      transition: all 0.2s;
+    }
+    #back-btn:hover { background: var(--theme-yellow); color: #000; }
+
+    .city-tag {
+      background: #1a1a1a;
+      border: 1px solid #333;
+      color: #FFF;
+      padding: 4px 10px;
+      border-radius: 4px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .city-tag:hover, .city-tag.active {
+      background: var(--theme-yellow);
+      color: #000;
+      border-color: var(--theme-yellow);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Map Canvas -->
+  <div id="map"></div>
+  <a href="index.html" id="back-btn">RETURN HOME</a>
+
+  <!-- Overlay Control Panel -->
+  <div class="locator-overlay">
+    <div class="header-box">
+      <a href="index.html" class="logo" style="text-decoration:none; display:block; margin-bottom:6px;">FLEXI<span>FIT</span></a>
+      <h1 style="font-family: var(--font-heading); font-size: 2.2rem; color: #FFF; margin:0; line-height:1;">
+        EXACT COACH <span style="color:var(--theme-yellow);">LOCATOR</span>
+      </h1>
+      <p style="color:var(--text-muted); font-size:0.85rem; margin-top:4px;">Find certified personal trainers & gym facilities near your location.</p>
+    </div>
+
+    <!-- Active Location Status Box -->
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem; padding:10px 14px; background:#0a0a0a; border:1px solid #222; border-radius:8px;">
+      <div>
+        <span id="current-center-label" style="color:#FFF; font-weight:bold; font-size:0.85rem; display:block;">📍 Pinpointing nearest certified coaches...</span>
+        <span style="font-size:0.68rem; color:#888;">Precision GPS Distance Calculation Active</span>
+      </div>
+      <span class="status-badge">LIVE RESULTS</span>
+    </div>
+
+    <div style="flex:1;" id="coaches-list-container"></div>
+  </div>
+
+  <!-- Leaflet Map Script -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  
+  <script>
+    const COACH_DATABASE = [
+      {
+        id: 1,
+        name: "VIKRAM SINGH",
+        spec: "Hypertrophy & Heavy Lifting Specialist",
+        facility: "FlexiFit Apex Studio, Bandra West, Mumbai",
+        city: "Mumbai",
+        lat: 19.0596,
+        lng: 72.8295,
+        rating: "4.9 / 5.0",
+        rate: "₹3,999 / mo",
+        status: "AVAILABLE TODAY"
+      },
+      {
+        id: 2,
+        name: "MARCUS VANCE",
+        spec: "Head Strength & Powerlifting Coach",
+        facility: "FlexiFit Performance Gym, Lower Parel, Mumbai",
+        city: "Mumbai",
+        lat: 19.0000,
+        lng: 72.8300,
+        rating: "5.0 / 5.0",
+        rate: "₹4,499 / mo",
+        status: "AVAILABLE TODAY"
+      },
+      {
+        id: 3,
+        name: "SARAH JENKINS",
+        spec: "Functional Mobility & Rehab Specialist",
+        facility: "FlexiFit Movement Hub, Juhu, Mumbai",
+        city: "Mumbai",
+        lat: 19.1075,
+        lng: 72.8263,
+        rating: "4.9 / 5.0",
+        rate: "₹3,800 / mo",
+        status: "AVAILABLE TODAY"
+      },
+      {
+        id: 4,
+        name: "ALEX RIVERA",
+        spec: "HIIT & Energy Systems Conditioning",
+        facility: "FlexiFit Velocity Center, Andheri, Mumbai",
+        city: "Mumbai",
+        lat: 19.1197,
+        lng: 72.8464,
+        rating: "4.8 / 5.0",
+        rate: "₹3,200 / mo",
+        status: "AVAILABLE TODAY"
+      },
+      {
+        id: 5,
+        name: "NEHA SHARMA",
+        spec: "Athletic Conditioning & Flexibility",
+        facility: "FlexiFit Kinetic Arena, Powai, Mumbai",
+        city: "Mumbai",
+        lat: 19.1176,
+        lng: 72.9060,
+        rating: "4.8 / 5.0",
+        rate: "₹3,499 / mo",
+        status: "AVAILABLE TODAY"
+      },
+      {
+        id: 6,
+        name: "ARJUN DAS",
+        spec: "ACE Conditioning & Powerlifting",
+        facility: "FlexiFit Central Facility, Connaught Place, Delhi",
+        city: "Delhi",
+        lat: 28.6315,
+        lng: 77.2167,
+        rating: "4.7 / 5.0",
+        rate: "₹2,999 / mo",
+        status: "AVAILABLE TODAY"
+      },
+      {
+        id: 7,
+        name: "ANANYA VERMA",
+        spec: "Fat Loss & Metabolic Scaling",
+        facility: "FlexiFit Capital Studio, South Extension, Delhi",
+        city: "Delhi",
+        lat: 28.5684,
+        lng: 77.2212,
+        rating: "4.9 / 5.0",
+        rate: "₹3,999 / mo",
+        status: "AVAILABLE TODAY"
+      },
+      {
+        id: 8,
+        name: "ELENA ROSTOVA",
+        spec: "Olympic Weightlifting Technical Coach",
+        facility: "FlexiFit Arena, Indiranagar, Bangalore",
+        city: "Bangalore",
+        lat: 12.9784,
+        lng: 77.6408,
+        rating: "5.0 / 5.0",
+        rate: "₹4,200 / mo",
+        status: "AVAILABLE TODAY"
+      },
+      {
+        id: 9,
+        name: "ROHAN MEHTA",
+        spec: "Calisthenics & Bodyweight Strength",
+        facility: "FlexiFit Calisthenics Hub, Koramangala, Bangalore",
+        city: "Bangalore",
+        lat: 12.9352,
+        lng: 77.6245,
+        rating: "4.8 / 5.0",
+        rate: "₹3,200 / mo",
+        status: "AVAILABLE TODAY"
+      },
+      {
+        id: 10,
+        name: "KENJI SATO",
+        spec: "Endurance & Triathlete Specialist",
+        facility: "FlexiFit Endurance Facility, Koregaon Park, Pune",
+        city: "Pune",
+        lat: 18.5362,
+        lng: 73.8940,
+        rating: "4.9 / 5.0",
+        rate: "₹3,600 / mo",
+        status: "AVAILABLE TODAY"
+      }
+    ];
+
+    let map = null;
+    let userCenterLat = 19.0760;
+    let userCenterLng = 72.8777;
+    let userMarker = null;
+    let coachMarkers = [];
+
+    document.addEventListener("DOMContentLoaded", () => {
+      if ("geolocation" in navigator) {
+        navigator.geolocation.getCurrentPosition(
+          (pos) => {
+            initMap(pos.coords.latitude, pos.coords.longitude, true);
+          },
+          (err) => {
+            initMap(userCenterLat, userCenterLng, false);
+          },
+          { enableHighAccuracy: true, timeout: 5000, maximumAge: 0 }
+        );
+      } else {
+        initMap(userCenterLat, userCenterLng, false);
+      }
+    });
+
+    function initMap(lat, lng, isLiveGPS = false) {
+      userCenterLat = lat;
+      userCenterLng = lng;
+
+      const label = document.getElementById('current-center-label');
+      if (label) {
+        label.innerText = isLiveGPS 
+          ? `Showing Coaches Near: Live Position (${lat.toFixed(3)}, ${lng.toFixed(3)})` 
+          : `Showing Coaches Near: Mumbai Certified Hub`;
+      }
+
+      if (!map) {
+        map = L.map('map', { zoomControl: false }).setView([lat, lng], 12);
+
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+          attribution: '&copy; OpenStreetMap contributors',
+          maxZoom: 19
+        }).addTo(map);
+      } else {
+        map.setView([lat, lng], 12);
+      }
+
+      // Render User Position Marker
+      if (userMarker) map.removeLayer(userMarker);
+      userMarker = L.circleMarker([lat, lng], {
+        radius: 9,
+        color: '#FFCE00',
+        fillColor: '#FFCE00',
+        fillOpacity: 0.9,
+        weight: 3
+      }).addTo(map).bindPopup("<strong style='color:#000;'>Your Location</strong>");
+
+      renderCoachPinsAndList();
+    }
+
+    // Distance calculation formula in kilometers
+    function calculateDistanceKm(lat1, lon1, lat2, lon2) {
+      const R = 6371; // Earth radius in km
+      const dLat = (lat2 - lat1) * Math.PI / 180;
+      const dLon = (lon2 - lon1) * Math.PI / 180;
+      const a = 
+        Math.sin(dLat/2) * Math.sin(dLat/2) +
+        Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) * 
+        Math.sin(dLon/2) * Math.sin(dLon/2);
+      const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+      return (R * c).toFixed(1);
+    }
+
+    function renderCoachPinsAndList() {
+      // Clear existing markers
+      coachMarkers.forEach(m => map.removeLayer(m));
+      coachMarkers = [];
+
+      // Calculate distances for all coaches and sort by closest
+      const sortedCoaches = COACH_DATABASE.map(c => {
+        const dist = calculateDistanceKm(userCenterLat, userCenterLng, c.lat, c.lng);
+        return { ...c, distanceKm: Number(dist) };
+      }).sort((a, b) => a.distanceKm - b.distanceKm);
+
+      // Plot Pins
+      sortedCoaches.forEach(coach => {
+        const initials = coach.name.split(' ').map(n=>n[0]).join('').slice(0,2);
+        const coachIcon = L.divIcon({
+          className: '',
+          html: `<div class="trainer-pin-icon" style="background:var(--theme-yellow); border-radius:50%; width:36px; height:36px; display:flex; align-items:center; justify-content:center; color:#000; font-weight:900; font-size:0.8rem; letter-spacing:-0.5px; box-shadow:0 0 10px rgba(255,206,0,0.5);">${initials}</div>`,
+          iconSize: [36, 36],
+          iconAnchor: [18, 18]
+        });
+
+        const marker = L.marker([coach.lat, coach.lng], { icon: coachIcon }).addTo(map);
+        marker.bindPopup(`
+          <div style="font-family:sans-serif;">
+            <strong style="font-size:1.1rem; color:#000;">${coach.name}</strong><br/>
+            <span style="color:#555; font-size:0.85rem;">${coach.facility}</span><br/>
+            <div style="margin-top:4px; font-weight:bold; color:#008800;">📍 ${coach.distanceKm} km away • ⭐ ${coach.rating}</div>
+          </div>
+        `);
+        coachMarkers.push(marker);
+      });
+
+      // Render Cards in Sidebar
+      const container = document.getElementById('coaches-list-container');
+      container.innerHTML = sortedCoaches.map(c => {
+        const initials = c.name.split(' ').map(n=>n[0]).join('').slice(0,2);
+        return `
+        <div class="coach-card">
+          <div style="display:flex; gap:12px; align-items:flex-start;">
+            <div style="width:48px; height:48px; min-width:48px; border-radius:50%; background:var(--theme-yellow); display:flex; align-items:center; justify-content:center; color:#000; font-weight:900; font-size:1.15rem; letter-spacing:-0.5px;">${initials}</div>
+            <div style="flex:1;">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <h3 style="margin:0; font-family:var(--font-heading); font-size:1.35rem; color:#FFF;">${c.name}</h3>
+                <span style="color:var(--theme-yellow); font-weight:800; font-size:0.82rem;">📍 ${c.distanceKm} KM</span>
+              </div>
+              <div style="color:var(--theme-yellow); font-size:0.78rem; font-weight:bold; margin-top:2px;">${c.spec}</div>
+              <div style="color:#AAA; font-size:0.72rem; margin-top:4px;">${c.facility}</div>
+            </div>
+          </div>
+
+          <div style="display:flex; justify-content:space-between; align-items:center; border-top:1px solid #222; margin-top:10px; padding-top:8px;">
+            <div>
+              <div style="font-weight:bold; font-size:0.9rem; color:#FFF;">${c.rate}</div>
+              <div style="color:#00FF66; font-size:0.68rem; font-weight:bold;">${c.status}</div>
+            </div>
+            <div style="display:flex; gap:6px;">
+              <a href="https://www.google.com/maps/search/?api=1&query=${c.lat},${c.lng}" target="_blank" class="action-btn" style="padding:0.4rem 0.75rem; font-size:0.72rem; text-decoration:none; background:#222; color:#FFF; border-color:#444;">DIRECTIONS</a>
+              <a href="dashboard.html" class="action-btn" style="padding:0.4rem 0.75rem; font-size:0.72rem; text-decoration:none; background:var(--theme-yellow); color:#000; border:none;">BOOK SESSION</a>
+            </div>
+          </div>
+        </div>
+      `;
+      }).join('');
+    }
+  </script>
+</body>
+</html>

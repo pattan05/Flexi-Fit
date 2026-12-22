@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FlexiFit | Premium Video Library</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    /* UI Layout Utilities */
+    .library-hero { text-align: center; padding: 6rem 1rem 3rem 1rem; }
+    .filters { display: flex; justify-content: center; gap: 1rem; margin-bottom: 3rem; flex-wrap: wrap; }
+    .filter-btn { background: #111; color: #AAA; border: 1px solid #333; padding: 0.5rem 1.5rem; border-radius: 30px; cursor: pointer; transition: 0.3s; font-family: 'Outfit', sans-serif; font-weight: 600; letter-spacing: 0.5px;}
+    .filter-btn:hover, .filter-btn.active { background: var(--theme-yellow); color: #000; border-color: var(--theme-yellow); }
+    
+    .video-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 2rem; max-width: 1300px; margin: 0 auto; padding: 0 1.5rem 6rem 1.5rem; }
+    .vid-card { background: #111; border: 1px solid #222; border-radius: 12px; overflow: hidden; position: relative; transition: transform 0.3s, box-shadow 0.3s; cursor: pointer; display: flex; flex-direction: column; }
+    .vid-card:hover { transform: translateY(-5px); box-shadow: 0 10px 20px rgba(0,0,0,0.5); border-color: #444; }
+    
+    .thumb-wrapper { position: relative; height: 190px; overflow: hidden; background: #000; }
+    .thumb-img { width: 100%; height: 100%; object-fit: cover; transition: filter 0.3s, transform 0.5s; }
+    .vid-card:-webkit-any(:hover, :focus) .thumb-img { transform: scale(1.05); }
+    
+    .duration-badge { position: absolute; bottom: 8px; right: 8px; background: rgba(0,0,0,0.8); color: #FFF; font-family: monospace; font-weight: 600; font-size: 0.85rem; padding: 4px 8px; border-radius: 4px; z-index: 2; border: 1px solid #333;}
+    
+    .lock-overlay { position: absolute; inset: 0; background: rgba(0,0,0,0.5); backdrop-filter: blur(10px); display: flex; flex-direction: column; justify-content: center; align-items: center; z-index: 3; transition: 0.3s; }
+    .lock-icon { width: 45px; height: 45px; fill: var(--theme-yellow); margin-bottom: 12px; filter: drop-shadow(0 0 15px rgba(255,204,0,0.6)); }
+    .sub-btn { background: var(--theme-yellow); color: #000; font-family: 'Outfit', sans-serif; font-weight: 800; font-size: 0.85rem; padding: 0.6rem 1.2rem; border-radius: 6px; border: none; cursor: pointer; text-transform: uppercase; box-shadow: 0 4px 20px rgba(255,204,0,0.4); pointer-events: auto;}
+
+    .vid-info { padding: 1.2rem; flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
+    .vid-meta { display: flex; justify-content: space-between; margin-bottom: 0.6rem; align-items: center; }
+    .vid-category { font-size: 0.75rem; font-weight: 800; text-transform: uppercase; padding: 3px 10px; background: rgba(0,255,0,0.15); color: #00FF00; border-radius: 4px; }
+    .vid-premium-tag { font-size: 0.75rem; font-weight: 800; color: var(--theme-yellow); display: flex; align-items: center; gap: 4px; letter-spacing: 1px;}
+    .vid-title { font-family: 'Bebas Neue', sans-serif; font-size: 1.5rem; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 0.5rem; line-height: 1.2; color: #FFF; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .vid-details { font-size: 0.85rem; color: #888; display: flex; gap: 8px; align-items: center; font-weight: 600;}
+
+    /* Modal Player */
+    #player-modal { display: none; position: fixed; inset: 0; z-index: 9999; background: rgba(0,0,0,0.95); flex-direction: column; align-items: center; justify-content: center; padding: 2rem; }
+    #player-modal.active { display: flex; animation: fadeIn 0.3s; }
+    @keyframes fadeIn { from{opacity:0} to{opacity:1} }
+    .modal-header { width: 100%; max-width: 1000px; display: flex; justify-content: space-between; margin-bottom: 0.8rem; align-items: center; gap: 16px; }
+    .modal-title { font-family: 'Bebas Neue', sans-serif; font-size: clamp(1.2rem, 2.5vw, 1.8rem); color: #FFF; letter-spacing: 0.8px; line-height: 1.25; margin: 0; }
+    #close-modal { color: #BBB; cursor: pointer; font-weight: 700; transition: 0.2s; font-size: 0.8rem; letter-spacing: 1px; padding: 6px 14px; background: #141414; border: 1px solid #333; border-radius: 4px; white-space: nowrap; }
+    #close-modal:hover { color: #FFF; background: var(--soft-red); border-color: var(--soft-red); }
+    .video-container { width: 100%; max-width: 1000px; background: #000; border-radius: 8px; overflow: hidden; border: 1px solid #282828; box-shadow: 0 25px 80px rgba(0,0,0,0.95); aspect-ratio: 16/9;}
+    video { width: 100%; height: 100%; outline: none; }
+
+    /* Plan Video Play Button Style */
+    .play-btn-circle {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 2;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 2px solid var(--theme-yellow);
+      background: rgba(0, 0, 0, 0.75);
+      color: var(--theme-yellow);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.05rem;
+      cursor: pointer;
+      transition: all 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+      box-shadow: 0 4px 15px rgba(0,0,0,0.6);
+      pointer-events: none;
+    }
+    .vid-card:hover .play-btn-circle {
+      transform: translate(-50%, -50%) scale(1.18);
+      background: var(--theme-yellow);
+      color: #000;
+      box-shadow: 0 0 22px rgba(255, 206, 0, 0.8);
+    }
+
+    /* Access Toggle Button (Small, Sleek & Polished) */
+    #dev-auth {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      z-index: 100;
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-weight: 700;
+      font-size: 0.68rem;
+      letter-spacing: 0.5px;
+      cursor: pointer;
+      border: 1px solid rgba(255, 206, 0, 0.45);
+      background: rgba(12, 12, 14, 0.88);
+      color: var(--theme-yellow);
+      transition: all 0.25s ease;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.65);
+      backdrop-filter: blur(8px);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    #dev-auth:hover {
+      background: var(--theme-yellow);
+      color: #000;
+      box-shadow: 0 0 14px rgba(255, 206, 0, 0.45);
+      transform: translateY(-1px);
+    }
+    #dev-auth.subscribed {
+      border-color: #00FF66;
+      color: #00FF66;
+      background: rgba(0, 255, 102, 0.1);
+      box-shadow: 0 0 12px rgba(0, 255, 102, 0.25);
+    }
+    /* Animated Heading Styles */
+    .animated-heading { font-size: clamp(3rem, 5vw, 4.5rem); font-family: 'Bebas Neue', sans-serif; font-weight: 900; letter-spacing: -1px; margin-bottom: 15px; text-transform: uppercase; color: #FFF; transition: color 0.5s ease; display: inline-flex; overflow: hidden; }
+    .letter { opacity: 0; display: inline-block; filter: blur(12px); transform: translateY(40px); animation: textFadeUp 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) forwards; }
+    .letter.yellow-color { color: var(--theme-yellow); }
+    @keyframes textFadeUp { to { opacity: 1; filter: blur(0px); transform: translateY(0); } }
+  </style>
+</head>
+<body class="bg-black text-main">
+
+  <header class="navbar">
+    <div class="container nav-content">
+      <a href="index.html" class="logo" style="text-decoration: none; color: inherit;">FLEXI<span style="color:var(--theme-yellow);">FIT</span></a>
+      <nav class="nav-links">
+        <a href="index.html#about">About Us</a>
+        <a href="coaches.html">Coaches</a>
+        <a href="videos.html" style="color:var(--theme-yellow);">Video Library</a>
+        <a href="index.html#pricing">Subscriptions</a>
+      </nav>
+      <div style="display:flex; gap:10px;">
+        <a href="auth.html" class="btn btn-outline" style="padding: 0.8rem 1.5rem; font-size: 0.8rem;">LOGIN</a>
+        <a href="auth.html" class="btn btn-primary" style="padding: 0.8rem 1.5rem; font-size: 0.8rem;">SIGNUP</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="library-hero">
+      <h3 id="animated-title" class="animated-heading"></h3>
+      <p style="color: #AAA; max-width: 600px; margin: 0 auto; line-height: 1.6; font-size: 1.1rem; margin-top: 10px;">Stream exclusive masterclasses from India's elite trainers. Unlock your true potential with the Apex Protocol unlimited tier.</p>
+    </div>
+
+    <div class="filters" id="filters-container">
+      <!-- Buttons injected by JS -->
+    </div>
+
+    <div class="video-grid" id="video-grid">
+      <!-- Cards injected by JS -->
+    </div>
+  </main>
+
+  <button id="dev-auth">UNLOCK THE LIBRARY</button>
+
+  <div id="player-modal">
+    <div class="modal-header">
+      <div class="modal-title" id="m-title">Title Here</div>
+      <div id="close-modal">&times; CLOSE PLAYER</div>
+    </div>
+    <div class="video-container">
+      <video id="native-video" controls autoplay>
+        <source src="" type="video/mp4">
+        Your browser does not support HTML video.
+      </video>
+    </div>
+  </div>
+
+  <script>
+    // Real YouTube Fitness Masterclass Video Library Array
+    const MOCK_VIDEOS = [
+      { id: 1, title: "30-Minute HIIT Cardio Workout with Warm Up - No Equipment at Home | SELF", duration: "30:00", difficulty: "Beginner", category: "HIIT", trainerName: "Priya Sharma", isPremium: false, thumbnail: "https://img.youtube.com/vi/ml6cT4AZdqI/hqdefault.jpg", videoUrl: "https://www.youtube.com/watch?v=ml6cT4AZdqI" },
+      { id: 2, title: "Yoga For Complete Beginners - 20 Minute Home Yoga Workout!", duration: "20:00", difficulty: "Beginner", category: "Yoga", trainerName: "Priya Sharma", isPremium: false, thumbnail: "https://img.youtube.com/vi/v7AYKMP6rOE/hqdefault.jpg", videoUrl: "https://www.youtube.com/watch?v=v7AYKMP6rOE" },
+      { id: 3, title: "10 MIN AB WORKOUT // No Equipment | Pamela Reif", duration: "10:00", difficulty: "Beginner", category: "HIIT", trainerName: "Pamela Reif", isPremium: false, thumbnail: "https://img.youtube.com/vi/AnYl6Nk9GOA/hqdefault.jpg", videoUrl: "https://www.youtube.com/watch?v=AnYl6Nk9GOA" },
+      { id: 4, title: "20 min Full Body STRETCH/YOGA for STRESS & ANXIETY Relief", duration: "20:00", difficulty: "Beginner", category: "Yoga", trainerName: "Mady Morrison", isPremium: false, thumbnail: "https://img.youtube.com/vi/sTANio_2E0Q/hqdefault.jpg", videoUrl: "https://www.youtube.com/watch?v=sTANio_2E0Q" },
+      { id: 5, title: "The PERFECT Home Workout (Sets and Reps Included)", duration: "25:00", difficulty: "Beginner", category: "Home Workout", trainerName: "Vikram Singh", isPremium: true, thumbnail: "https://img.youtube.com/vi/vc1E5CfRfos/hqdefault.jpg", videoUrl: "https://www.youtube.com/watch?v=vc1E5CfRfos" },
+      { id: 6, title: "The Perfect Push Up | Do it right!", duration: "10:15", difficulty: "Beginner", category: "Home Workout", trainerName: "Vikram Singh", isPremium: true, thumbnail: "https://img.youtube.com/vi/IODxDxX7oi4/hqdefault.jpg", videoUrl: "https://www.youtube.com/watch?v=IODxDxX7oi4" },
+      { id: 7, title: "15 MIN DUMBBELL GLUTE FOCUSED Workout - Do This To Grow Your Glutes", duration: "15:00", difficulty: "Intermediate", category: "Muscle Gain", trainerName: "CelaMarr", isPremium: true, thumbnail: "https://img.youtube.com/vi/R2olSmqmIH0/hqdefault.jpg", videoUrl: "https://www.youtube.com/watch?v=R2olSmqmIH0" },
+      { id: 8, title: "IRON Series 30 Min Leg Workout - Dumbbell Leg Day | 1", duration: "30:00", difficulty: "Intermediate", category: "Muscle Gain", trainerName: "Caroline Girvan", isPremium: true, thumbnail: "https://img.youtube.com/vi/SCxNnWW2zB8/hqdefault.jpg", videoUrl: "https://www.youtube.com/watch?v=SCxNnWW2zB8" },
+      { id: 9, title: "How To: Romanian Deadlift (Barbell)", duration: "08:45", difficulty: "Intermediate", category: "Muscle Gain", trainerName: "Scott Herman", isPremium: true, thumbnail: "https://img.youtube.com/vi/JCXUYuzwNrM/hqdefault.jpg", videoUrl: "https://www.youtube.com/watch?v=JCXUYuzwNrM" },
+      { id: 10, title: "How To: Dumbbell Chest Press", duration: "07:30", difficulty: "Intermediate", category: "Muscle Gain", trainerName: "Scott Herman", isPremium: true, thumbnail: "https://img.youtube.com/vi/VmB1G1K7v94/hqdefault.jpg", videoUrl: "https://www.youtube.com/watch?v=VmB1G1K7v94" },
+      { id: 11, title: "How To: Lat Pulldown | 3 GOLDEN RULES", duration: "08:30", difficulty: "Intermediate", category: "Muscle Gain", trainerName: "Scott Herman", isPremium: true, thumbnail: "https://img.youtube.com/vi/CAwf7n6Luuc/hqdefault.jpg", videoUrl: "https://www.youtube.com/watch?v=CAwf7n6Luuc" },
+      { id: 12, title: "How to Squat with Good Form - Quick and Easy Technique Fix", duration: "11:15", difficulty: "Advanced", category: "Powerlifting", trainerName: "Meg Gallagher", isPremium: true, thumbnail: "https://img.youtube.com/vi/U11z1PmtohU/hqdefault.jpg", videoUrl: "https://www.youtube.com/watch?v=U11z1PmtohU" },
+      { id: 13, title: "HOW TO BENCH PRESS FOR POWERLIFTING | 1Rep Max Strength Tutorial | Changing my Form", duration: "14:20", difficulty: "Advanced", category: "Powerlifting", trainerName: "Meg Gallagher", isPremium: true, thumbnail: "https://img.youtube.com/vi/_hLhivX7rDw/hqdefault.jpg", videoUrl: "https://www.youtube.com/watch?v=_hLhivX7rDw" },
+      { id: 14, title: "The Deadlift: CrossFit Foundational Movement", duration: "15:20", difficulty: "Advanced", category: "Powerlifting", trainerName: "Coach Marcus", isPremium: true, thumbnail: "https://img.youtube.com/vi/op9kVnSso6Q/hqdefault.jpg", videoUrl: "https://www.youtube.com/watch?v=op9kVnSso6Q" }
+    ];
+
+    let isSubscribed = false; // System Authentication State
+    let activeCategory = 'All';
+
+    // DOM Attachments
+    const gridEl = document.getElementById('video-grid');
+    const filtersEl = document.getElementById('filters-container');
+    const authBtn = document.getElementById('dev-auth');
+    const modal = document.getElementById('player-modal');
+    const player = document.getElementById('native-video');
+    const mTitle = document.getElementById('m-title');
+
+    function renderFilters() {
+      const cats = ['All', 'Full Body', 'Home Workout', 'Fat Loss', 'Muscle Gain', 'Yoga', 'HIIT', 'Powerlifting'];
+      filtersEl.innerHTML = cats.map(cat => 
+        `<button class="filter-btn ${cat===activeCategory ? 'active':''}" onclick="setFilter('${cat}')">${cat}</button>`
+      ).join('');
+    }
+
+    function setFilter(cat) {
+      activeCategory = cat;
+      renderFilters();
+      renderGrid();
+    }
+
+    const lockSVG = `<svg viewBox="0 0 24 24" class="lock-icon"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zM9 6c0-1.66 1.34-3 3-3s3 1.34 3 3v2H9V6zm9 14H6V10h12v10zm-6-3c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2z"/></svg>`;
+
+    function renderGrid() {
+      const filtered = activeCategory === 'All' ? MOCK_VIDEOS : MOCK_VIDEOS.filter(v => v.category === activeCategory);
+      
+      gridEl.innerHTML = filtered.map(video => {
+        const locked = video.isPremium && !isSubscribed;
+        
+        let overlayHTML = '';
+        if(locked) {
+            overlayHTML = `
+            <div class="lock-overlay">
+                ${lockSVG}
+                <button class="sub-btn" onclick="event.stopPropagation(); window.location.href='payment.html'">Subscribe to Watch</button>
+            </div>`;
+        }
+
+        return `
+          <div class="vid-card" onclick="handleCardClick(${video.id})">
+            <div class="thumb-wrapper">
+                <img src="${video.thumbnail}" class="thumb-img" style="${locked ? 'filter: blur(10px) brightness(0.4);' : ''}" />
+                ${!locked ? `
+                <div class="play-btn-circle" title="Play Video">▶</div>
+                ` : ''}
+                ${overlayHTML}
+            </div>
+            <div class="vid-info">
+                <div class="vid-meta">
+                    <span class="vid-category">${video.category}</span>
+                    ${video.isPremium ? `<span class="vid-premium-tag">PREMIUM ACCESS</span>` : ''}
+                </div>
+                <h3 class="vid-title">${video.title}</h3>
+                <div class="vid-details">
+                    <span>${video.trainerName}</span> • <span>${video.difficulty}</span>
+                </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // Video Embed & URL Helper
+    function getEmbedUrl(url) {
+      if (!url) return null;
+      if (url.includes('youtube.com/watch?v=')) {
+        const id = url.split('v=')[1].split('&')[0];
+        return `https://www.youtube.com/embed/${id}?autoplay=1`;
+      }
+      if (url.includes('youtu.be/')) {
+        const id = url.split('youtu.be/')[1].split('?')[0];
+        return `https://www.youtube.com/embed/${id}?autoplay=1`;
+      }
+      if (url.includes('vimeo.com/')) {
+        const id = url.split('vimeo.com/')[1].split('?')[0];
+        return `https://player.vimeo.com/video/${id}?autoplay=1`;
+      }
+      return null; // Return null for standard MP4 video files
+    }
+
+    // Modal Control Hook
+    function handleCardClick(id) {
+        const video = MOCK_VIDEOS.find(v => v.id === id);
+        if (!video) return;
+        if (video.isPremium && !isSubscribed) {
+            window.location.href = 'index.html#pricing';
+            return;
+        }
+        mTitle.innerText = video.title;
+        
+        const videoContainer = document.querySelector('.video-container');
+        const embedUrl = getEmbedUrl(video.videoUrl);
+        
+        if (embedUrl) {
+          videoContainer.innerHTML = `<iframe src="${embedUrl}" width="100%" height="100%" frameborder="0" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen style="border:none;"></iframe>`;
+        } else {
+          videoContainer.innerHTML = `
+            <video id="native-video" controls autoplay style="width:100%; height:100%;">
+              <source src="${video.videoUrl}" type="video/mp4">
+              Your browser does not support HTML video.
+            </video>
+          `;
+        }
+        modal.classList.add('active');
+    }
+
+    document.getElementById('close-modal').onclick = () => {
+        modal.classList.remove('active');
+        const videoContainer = document.querySelector('.video-container');
+        videoContainer.innerHTML = ''; // Stop video playback
+    };
+
+    modal.onclick = (e) => {
+        if (e.target === modal) document.getElementById('close-modal').click();
+    };
+
+    window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && modal.classList.contains('active')) {
+            document.getElementById('close-modal').click();
+        }
+    });
+
+    // Full Access Subscription Toggle
+    authBtn.onclick = () => {
+        isSubscribed = !isSubscribed;
+        if(isSubscribed) {
+            authBtn.classList.add('subscribed');
+            authBtn.innerHTML = 'UNLOCKED';
+        } else {
+            authBtn.classList.remove('subscribed');
+            authBtn.innerHTML = 'UNLOCK THE LIBRARY';
+        }
+        renderGrid(); 
+    };
+
+    // Animated Title Injection
+    const titleEl = document.getElementById('animated-title');
+    const words = ["PREMIUM", "LIBRARY"];
+    
+    let currentHtml = '';
+    let animDelay = 0.1;
+    
+    words.forEach((word, wordIndex) => {
+        const isYellow = word === "LIBRARY";
+        currentHtml += `<span style="white-space: nowrap;">`;
+        word.split('').forEach(char => {
+            currentHtml += `<span class="letter ${isYellow ? 'yellow-color' : ''}" style="animation-delay: ${animDelay}s">${char}</span>`;
+            animDelay += 0.05;
+        });
+        currentHtml += `</span>`;
+        if (wordIndex < words.length - 1) {
+            currentHtml += '&nbsp;&nbsp;';
+        }
+    });
+    titleEl.innerHTML = currentHtml;
+
+    renderFilters();
+    renderGrid();
+  </script>
+</body>
+</html>

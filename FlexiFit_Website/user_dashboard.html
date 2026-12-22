@@ -1,0 +1,1184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FlexiFit | Client Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Outfit:wght@300;400;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script src="db.js"></script>
+  <style>
+    :root {
+      --theme-yellow: #FFCE00;
+      --theme-dark: #111111;
+      --theme-black: #000000;
+      --text-main: #FFFFFF;
+      --text-muted: #8892B0;
+      --border-color: #222222;
+      --font-heading: 'Bebas Neue', sans-serif;
+      --font-body: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      background-color: var(--theme-black);
+      color: var(--text-main);
+      font-family: var(--font-body);
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    .dashboard-wrapper { display: flex; min-height: 100vh; }
+
+    /* LEFT SIDEBAR */
+    .dashboard-sidebar {
+      width: 230px;
+      background: #0a0a0a;
+      border-right: 1px solid var(--border-color);
+      display: flex;
+      flex-direction: column;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      z-index: 50;
+    }
+
+    .sys-logo {
+      padding: 1.2rem 1.5rem;
+      font-family: var(--font-heading);
+      font-size: 1.75rem;
+      letter-spacing: 1.5px;
+      border-bottom: 1px solid var(--border-color);
+      color: #FFF;
+      text-decoration: none;
+    }
+    .sys-logo span { color: var(--theme-yellow); }
+
+    .sidebar-user {
+      padding: 1rem 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      border-bottom: 1px solid var(--border-color);
+    }
+    .avatar {
+      width: 38px;
+      height: 38px;
+      background: #222;
+      border: 2px solid var(--theme-yellow);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-body);
+      font-weight: 800;
+      font-size: 1.1rem;
+      color: var(--theme-yellow);
+    }
+    .sidebar-name { font-weight: 800; font-size: 0.9rem; color: #FFF; text-transform: uppercase; font-family: var(--font-body); }
+    .sidebar-rank { font-size: 0.7rem; color: var(--theme-yellow); font-weight: 800; letter-spacing: 1px; text-transform: uppercase; margin-top: 2px; font-family: var(--font-body); }
+
+    .nav-label {
+      padding: 1.2rem 1.5rem 0.4rem 1.5rem;
+      font-size: 0.68rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      font-weight: 800;
+      letter-spacing: 1.5px;
+      font-family: var(--font-body);
+    }
+
+    .sidebar-link {
+      padding: 0.75rem 1.5rem;
+      color: #888;
+      font-size: 0.8rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 1.2px;
+      cursor: pointer;
+      border-left: 3px solid transparent;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--font-body);
+    }
+    .sidebar-link:hover { color: #FFF; background: #111; }
+    .sidebar-link.active {
+      border-left-color: var(--theme-yellow);
+      color: var(--theme-yellow);
+      background: #141414;
+    }
+
+    /* MAIN CONTENT AREA - CRISP DARK CONTRAST */
+    .dashboard-content {
+      flex: 1;
+      background: #000000;
+      overflow-y: auto;
+      padding: 2rem;
+    }
+
+    .subpage { display: none; }
+    .subpage.active { display: block; animation: fadeIn 0.4s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+    .page-title {
+      font-size: 2.4rem;
+      text-transform: uppercase;
+      margin-bottom: 1.5rem;
+      color: #FFF;
+      line-height: 1;
+      font-family: var(--font-heading);
+      border-left: 4px solid var(--theme-yellow);
+      padding-left: 15px;
+    }
+
+    /* CARDS & GRIDS */
+    .bio-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; margin-bottom: 2.5rem; }
+    
+    .bio-card {
+      background: var(--theme-dark);
+      border: 1px solid var(--border-color);
+      padding: 2rem;
+      border-radius: 12px;
+      position: relative;
+    }
+    .bio-card::before { content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 4px; background: #333; }
+    .bio-card.card-red::before { background: #FF4444; }
+    .bio-card.card-green::before { background: #00FF66; }
+    .bio-card.card-blue::before { background: #00CCFF; }
+
+    .bio-label { font-size: 0.75rem; color: var(--text-muted); font-weight: 800; letter-spacing: 1.5px; text-transform: uppercase; margin-bottom: 8px; font-family: var(--font-body); }
+    .bio-val { font-family: var(--font-heading); font-size: 3.8rem; line-height: 1; color: #FFF; }
+    .bio-unit { font-size: 1.2rem; color: var(--text-muted); font-family: var(--font-body); }
+
+    .action-btn {
+      background: #1a1a1a;
+      border: 1px solid var(--theme-yellow);
+      color: var(--theme-yellow);
+      padding: 0.6rem 1.2rem;
+      border-radius: 6px;
+      font-weight: 800;
+      font-size: 0.75rem;
+      cursor: pointer;
+      transition: 0.2s;
+      margin-top: 12px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      font-family: var(--font-body);
+    }
+    .action-btn:hover { background: var(--theme-yellow); color: #000; }
+
+    /* ROUTINE MATRIX */
+    .matrix-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1.2rem 1.5rem;
+      background: var(--theme-dark);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      margin-bottom: 1rem;
+      transition: all 0.2s ease;
+    }
+    .matrix-item:hover { border-color: var(--theme-yellow); }
+    .matrix-item.done { opacity: 0.85; border-color: #00FF66; background: #071907; }
+    .matrix-item.done .mx-title { text-decoration: line-through; color: #88FF88; }
+    
+    .routine-done-btn {
+      background: #1a1a1a;
+      border: 1px solid var(--theme-yellow);
+      color: var(--theme-yellow);
+      padding: 0.55rem 1.2rem;
+      border-radius: 6px;
+      font-weight: 800;
+      font-size: 0.75rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      font-family: var(--font-body);
+    }
+    .routine-done-btn:hover {
+      background: var(--theme-yellow);
+      color: #000;
+    }
+    .matrix-item.done .routine-done-btn {
+      background: #00FF66;
+      color: #000;
+      border-color: #00FF66;
+      box-shadow: 0 0 12px rgba(0, 255, 102, 0.35);
+    }
+    .matrix-item.done .routine-done-btn:hover {
+      background: #00CC55;
+    }
+
+    .mx-title { font-size: 1.1rem; font-weight: 800; font-family: var(--font-body); color: #FFF; letter-spacing: 0.5px; }
+    .mx-sets { color: var(--theme-yellow); font-size: 0.8rem; font-weight: 700; margin-top: 2px; font-family: var(--font-body); }
+
+    .master-progress { background: #222; width: 100%; height: 8px; border-radius: 4px; overflow: hidden; margin-bottom: 1.5rem; }
+    .master-fill { background: var(--theme-yellow); width: 0%; height: 100%; transition: width 0.4s ease; }
+
+    .body-part-card {
+      background: #000;
+      border: 1px solid #333;
+      padding: 1rem;
+      border-radius: 8px;
+      cursor: pointer;
+      text-align: center;
+      transition: 0.2s;
+    }
+    .body-part-card:hover, .body-part-card.active {
+      border-color: var(--theme-yellow);
+      background: #141414;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="dashboard-wrapper">
+    <!-- LEFT SIDEBAR -->
+    <aside class="dashboard-sidebar">
+      <a href="index.html" class="sys-logo">FLEXI<span>FIT</span></a>
+
+      <div class="sidebar-user">
+        <div class="avatar" id="sidebar-avatar">R</div>
+        <div class="info">
+          <div class="sidebar-name" id="sidebar-name">Rahul Sharma</div>
+          <div class="sidebar-rank">LEVEL 4 IRON CORE</div>
+        </div>
+      </div>
+
+      <div class="nav-label">Client Navigation</div>
+      <a class="sidebar-link active" id="nav-hub" onclick="switchTab('hub', this)">HOME</a>
+      <a class="sidebar-link" id="nav-matrix" onclick="switchTab('matrix', this)">WORKOUTS</a>
+      <a class="sidebar-link" id="nav-quickfix" onclick="switchTab('quickfix', this)">QUICKFIX</a>
+      <a class="sidebar-link" id="nav-network" onclick="switchTab('network', this)">COACH APPOINTMENT</a>
+      
+      <div style="flex:1;"></div>
+      <div style="padding: 1.5rem 2rem;">
+        <button class="btn btn-outline w-100" style="padding: 0.7rem; font-size: 0.75rem; border-color:#FF4444; color:#FF8888;" onclick="FlexiDB.logoutUser()">SIGN OUT</button>
+      </div>
+    </aside>
+    
+    <!-- MAIN DASHBOARD CONTENT -->
+    <main class="dashboard-content">
+      
+      <!-- SUBPAGE 1: HUD HUB -->
+      <div id="hub" class="subpage active">
+        <h1 class="page-title">HEALTH & <span style="color:var(--theme-yellow);">BIOMETRICS</span></h1>
+        
+        <div class="bio-grid">
+          <!-- Live Heart Rate Card -->
+          <div class="bio-card card-red">
+            <div class="bio-label">Live Heart Rate (Apple Watch Sync)</div>
+            <div class="bio-val">142 <span class="bio-unit">BPM</span></div>
+            <div style="color: #FF4444; font-size: 0.75rem; font-weight: bold; margin-top: 10px;">Target Cardio Zone Active</div>
+          </div>
+           
+          <!-- Weight Sync Status Card -->
+          <div class="bio-card card-green">
+            <div class="bio-label">Weight Sync Status</div>
+            <div class="bio-val" id="weight-val">78.5 <span class="bio-unit">KG</span></div>
+            <div style="display:flex; gap:8px; margin-top:10px;">
+              <input type="number" id="weight-input" placeholder="78.0" style="width:80px; background:#000; color:#FFF; border:1px solid #444; border-radius:4px; padding:6px; font-weight:bold;">
+              <button class="action-btn" style="margin:0;" onclick="logWeight()">LOG WEIGHT</button>
+            </div>
+          </div>
+           
+          <!-- Hydration Tracker Card -->
+          <div class="bio-card card-blue">
+            <div class="bio-label">Hydration Tracker</div>
+            <div class="bio-val" id="water-val">-1.20 <span class="bio-unit">L</span></div>
+            <button class="action-btn" onclick="addWater()">+ DRINK 250ML</button>
+          </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1.5fr; gap: 1.5rem;">
+          <!-- Streak Card -->
+          <div class="bio-card" style="border-color: var(--theme-yellow); display: flex; flex-direction: column; justify-content: center;">
+            <div class="bio-label" style="color:var(--theme-yellow);">CURRENT FLOW STATE STREAK</div>
+            <div class="bio-val" style="font-size: 4.5rem; color: #FFF;">12 <span style="font-size: 2rem;">DAYS</span></div>
+            <p style="color: var(--text-muted); font-size: 0.85rem; margin-top: 8px;">Consistently hit 90%+ workout compliance for 2 weeks straight.</p>
+          </div>
+
+          <!-- Macro Engine Breakdown Card -->
+          <div class="bio-card">
+            <h3 style="font-family: var(--font-heading); font-size: 2rem; color: #FFF; margin-bottom: 5px;">DAILY TARGET MACROS</h3>
+            <div style="color:var(--theme-yellow); font-weight:bold; font-size: 0.85rem; margin-bottom: 1.2rem;">2800 / 3200 KCAL BURNED TODAY</div>
+            
+            <div style="height: 12px; background: #000; border-radius: 6px; overflow: hidden; display: flex; margin-bottom: 1rem; border: 1px solid #333;">
+              <div style="width: 40%; background: #FF4444;"></div>
+              <div style="width: 35%; background: var(--theme-yellow);"></div>
+              <div style="width: 25%; background: #00CCFF;"></div>
+            </div>
+
+            <div style="display: flex; gap: 1.5rem; font-size: 0.85rem; font-weight: bold;">
+              <div><span style="color:#FF4444;">•</span> Protein: 180g</div>
+              <div><span style="color:var(--theme-yellow);">•</span> Carbs: 320g</div>
+              <div><span style="color:#00CCFF;">•</span> Fats: 70g</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUBPAGE 2: ROUTINE MATRIX -->
+      <div id="matrix" class="subpage">
+        <h1 class="page-title">TODAY'S <span style="color:var(--theme-yellow);">ROUTINE MATRIX</span></h1>
+        
+        <!-- Upcoming Live Session Schedule Banner -->
+        <div style="background: var(--theme-dark); border: 1px solid var(--theme-yellow); border-radius: 12px; padding: 1.5rem 2rem; display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+          <div>
+            <span style="background: var(--theme-yellow); color: #000; font-size: 0.75rem; font-weight: 900; padding: 3px 8px; border-radius: 4px; text-transform: uppercase;">UPCOMING COACHING SESSION</span>
+            <h2 style="font-family: var(--font-heading); font-size: 2rem; color: #FFF; margin: 4px 0 0 0;">Hypertrophy Coaching with Vikram Singh</h2>
+          </div>
+          <div style="text-align: right;">
+            <div style="color: #00FF66; font-size: 0.8rem; font-weight: 800; text-transform: uppercase; margin-bottom: 6px;">SCHEDULED: TODAY @ 06:00 PM IST</div>
+            <button onclick="alert('Launching WebRTC Online Live Call with Vikram Singh...')" class="action-btn" style="margin-top: 4px;">LAUNCH ONLINE LIVE CALL</button>
+          </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1.8fr 1fr; gap: 2rem;">
+          <div>
+            <div style="display:flex; justify-content:space-between; margin-bottom:8px; font-weight:bold; font-size:0.9rem;">
+              <span style="color:#FFF;">Workout Checklist Completion</span>
+              <span id="mx-percent" style="color:var(--theme-yellow);">0%</span>
+            </div>
+            <div class="master-progress"><div class="master-fill" id="mx-fill"></div></div>
+
+            <div class="matrix-item" onclick="toggleRoutine(this, event)">
+              <div>
+                <div class="mx-title">BARBELL BACK SQUAT</div>
+                <div class="mx-sets">4 SETS X 8 REPS @ 100KG (TARGET: RPE 8)</div>
+              </div>
+              <button class="routine-done-btn" onclick="toggleRoutine(this, event)">MARK AS DONE</button>
+            </div>
+
+            <div class="matrix-item" onclick="toggleRoutine(this, event)">
+              <div>
+                <div class="mx-title">ROMANIAN DEADLIFT</div>
+                <div class="mx-sets">3 SETS X 10 REPS @ 80KG</div>
+              </div>
+              <button class="routine-done-btn" onclick="toggleRoutine(this, event)">MARK AS DONE</button>
+            </div>
+
+            <div class="matrix-item" onclick="toggleRoutine(this, event)">
+              <div>
+                <div class="mx-title">BULGARIAN SPLIT SQUATS</div>
+                <div class="mx-sets">3 SETS X 12 REPS (PER LEG) @ 20KG</div>
+              </div>
+              <button class="routine-done-btn" onclick="toggleRoutine(this, event)">MARK AS DONE</button>
+            </div>
+          </div>
+
+          <div>
+            <!-- AI Form Video Submission & Coach Messaging Panel -->
+            <div class="bio-card" style="text-align: left;">
+              <h3 style="font-family: var(--font-heading); font-size: 1.8rem; color: var(--theme-yellow); margin-bottom: 4px;">FORM REVIEW & COACH INBOX</h3>
+              <p style="color: var(--text-muted); font-size: 0.85rem; margin-bottom: 1rem;">Upload a short video or send a direct question to Coach Vikram Singh for review.</p>
+              
+              <div style="margin-bottom: 10px;">
+                <label style="color:#AAA; font-size:0.75rem; font-weight:bold; text-transform:uppercase;">1. Select Exercise / Topic</label>
+                <select id="video-ex-select" style="width:100%; background:#000; border:1px solid #333; color:#FFF; padding:8px; border-radius:6px; margin-top:4px;">
+                  <option value="Conventional Deadlift 140kg">Conventional Deadlift 140kg</option>
+                  <option value="Barbell Back Squat 100kg">Barbell Back Squat 100kg</option>
+                  <option value="Overhead Bench Press 85kg">Overhead Bench Press 85kg</option>
+                  <option value="General Form & Diet Question">General Form & Diet Question</option>
+                </select>
+              </div>
+
+              <div style="margin-bottom: 10px;">
+                <label style="color:#AAA; font-size:0.75rem; font-weight:bold; text-transform:uppercase;">2. Message / Question for Coach</label>
+                <textarea id="client-msg-input" placeholder="e.g. Coach Vikram, please check my knee position during the bottom half of the lift..." style="width:100%; height:70px; background:#000; border:1px solid #333; color:#FFF; padding:8px; border-radius:6px; font-family:var(--font-body); font-size:0.85rem; margin-top:4px; box-sizing:border-box;"></textarea>
+              </div>
+
+              <input type="file" id="form-video-input" style="display:none;" onchange="handleFormVideoSelect(this)">
+              
+              <div style="display:flex; gap:8px;">
+                <button onclick="document.getElementById('form-video-input').click()" class="action-btn" style="flex:1; padding:0.7rem 0.5rem; font-size:0.85rem;">ATTACH VIDEO CLIP</button>
+                <button onclick="submitClientFormReview()" class="action-btn" style="flex:1; padding:0.7rem 0.5rem; font-size:0.85rem; background:#FFF; color:#000;">SEND TO COACH</button>
+              </div>
+
+              <!-- Live Coach Reply Status Box -->
+              <div id="ai-scan-status" style="margin-top: 15px; border-top: 1px solid #333; padding-top: 12px; text-align: left;">
+                <!-- Populated dynamically via JS -->
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUBPAGE 3: QUICKFIX (PHYSICAL TROUBLESHOOTING HUB) -->
+      <div id="quickfix" class="subpage">
+        <h1 class="page-title">QUICK <span style="color:var(--theme-yellow);">FIX</span></h1>
+        
+        <div class="bio-card" style="margin-bottom: 2rem; border-color: var(--theme-yellow);">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:15px;">
+            <div>
+              <span style="background:var(--theme-yellow); color:#000; font-weight:800; font-size:0.75rem; padding:3px 8px; border-radius:4px; text-transform:uppercase;">ON-DEMAND PHYSICAL THERAPIST STANDBY</span>
+              <h2 style="font-family: var(--font-heading); font-size: 2.5rem; color: #FFF; margin: 8px 0 4px 0; letter-spacing:1px;">QUICKFIX MOBILITY & EXERCISE PIVOT HUB</h2>
+              <p style="color: var(--text-muted); font-size: 0.95rem; max-width:750px;">Select an anatomical region below to receive an instant 3-minute prep flow and automatic biomechanical exercise substitutions for today's workout.</p>
+            </div>
+            <div style="display:flex; gap:8px;">
+              <button onclick="toggleBodyView('front')" id="btn-view-front" class="action-btn" style="background:var(--theme-yellow); color:#000; margin:0;">FRONT VIEW</button>
+              <button onclick="toggleBodyView('back')" id="btn-view-back" class="action-btn" style="margin:0;">BACK VIEW</button>
+            </div>
+          </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1.6fr; gap: 2rem;">
+          
+          <!-- ANATOMICAL BODY MAP SELECTION CARD -->
+          <div class="bio-card" style="text-align: center;">
+            <h3 style="font-family: var(--font-heading); font-size: 1.8rem; color: #FFF; margin-bottom: 1rem; letter-spacing:1px;" id="body-view-title">
+              ANATOMICAL BODY MAP (FRONT VIEW)
+            </h3>
+            
+            <p style="color:#AAA; font-size:0.85rem; margin-bottom:1.2rem;">Tap any anatomical zone below to diagnose stiffness or pain:</p>
+
+            <!-- Body Region Target Selector Cards Grid -->
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;" id="body-regions-grid">
+              <!-- Dynamically rendered via JS -->
+            </div>
+          </div>
+
+          <!-- DIAGNOSIS & REPAIR FLOW PANEL -->
+          <div>
+            <div id="quickfix-output-container" class="bio-card" style="min-height: 480px; display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center;">
+              <div style="font-size: 1.5rem; font-weight:800; color:var(--theme-yellow); margin-bottom: 1rem; border:1px solid var(--theme-yellow); padding:8px 16px; border-radius:6px;">QUICKFIX DIAGNOSTIC</div>
+              <h3 style="font-family: var(--font-heading); font-size: 2.2rem; color: #FFF; margin-bottom: 6px; letter-spacing:1px;">SELECT AN ANATOMICAL REGION</h3>
+              <p style="color: var(--text-muted); font-size: 0.9rem; max-width: 400px;">Tap Neck, Shoulders, Lower Back, Hips, Knees, or Ankles on the map to begin your QuickFix diagnostic.</p>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- SUBPAGE 4: COACH APPOINTMENT HUB -->
+      <div id="network" class="subpage">
+        <h1 class="page-title">COACH <span style="color:var(--theme-yellow);">APPOINTMENT HUB</span></h1>
+        
+        <!-- Session Type Selection Cards -->
+        <div style="margin-bottom: 2rem;">
+          <div style="color:var(--text-muted); font-size:0.75rem; font-weight:800; letter-spacing:1px; text-transform:uppercase; margin-bottom:10px;">
+            SELECT PREFERRED SESSION TYPE
+          </div>
+          
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;">
+            <!-- Option 1: Online Live Call Session -->
+            <div id="card-mode-online" onclick="selectBookingMode('Online Live Call Session')" 
+                 style="background: #0a0a0a; border: 2px solid var(--theme-yellow); border-radius: 12px; padding: 1.8rem; cursor: pointer; transition: all 0.2s ease; position: relative;">
+              <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px;">
+                <span style="background: var(--theme-yellow); color: #000; font-weight: 900; font-size: 0.75rem; padding: 3px 8px; border-radius: 4px; text-transform: uppercase;">
+                  WEBRTC VIDEO
+                </span>
+                <span id="badge-online" style="color: var(--theme-yellow); font-weight: 800; font-size: 0.8rem;">[ SELECTED ]</span>
+              </div>
+              <h3 style="font-family: var(--font-heading); font-size: 2.2rem; color: #FFF; margin-bottom: 6px; letter-spacing: 0.5px;">
+                ONLINE LIVE CALL SESSION
+              </h3>
+              <p style="color: var(--text-muted); font-size: 0.85rem; line-height: 1.5;">
+                Direct 1-on-1 HD WebRTC video call with Head Coach Vikram Singh. Real-time form checks, squat/bench/deadlift critiques, and personalized protocol adjustments from home or gym.
+              </p>
+            </div>
+
+            <!-- Option 2: 1-on-1 In-Person Session -->
+            <div id="card-mode-inperson" onclick="selectBookingMode('1-on-1 In-Person Session')" 
+                 style="background: #0a0a0a; border: 1px solid #333; border-radius: 12px; padding: 1.8rem; cursor: pointer; transition: all 0.2s ease; position: relative;">
+              <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px;">
+                <span style="background: #00CCFF; color: #000; font-weight: 900; font-size: 0.75rem; padding: 3px 8px; border-radius: 4px; text-transform: uppercase;">
+                  IN-GYM ASSESSMENT
+                </span>
+                <span id="badge-inperson" style="color: #666; font-weight: 800; font-size: 0.8rem;">[ SELECT ]</span>
+              </div>
+              <h3 style="font-family: var(--font-heading); font-size: 2.2rem; color: #FFF; margin-bottom: 6px; letter-spacing: 0.5px;">
+                1-ON-1 IN-PERSON SESSION
+              </h3>
+              <p style="color: var(--text-muted); font-size: 0.85rem; line-height: 1.5;">
+                Face-to-face gym session with Head Coach Vikram Singh at FlexiFit Partner Facility. Hands-on spotting, max attempt testing, and in-depth physical biomechanics evaluation.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1.2fr 1fr; gap: 2rem;">
+          <!-- Appointment Details Form -->
+          <div class="bio-card">
+            <h3 style="font-family: var(--font-heading); font-size: 2rem; color: #FFF; margin-bottom: 1.2rem; letter-spacing: 0.5px;">
+              BOOK APPOINTMENT DETAILS
+            </h3>
+            
+            <form onsubmit="handleBookAppointment(event)" style="display:flex; flex-direction:column; gap:14px;">
+              <div>
+                <label style="color:#AAA; font-size:0.75rem; text-transform:uppercase; font-weight:bold;">Active Selected Mode</label>
+                <input type="text" id="book-selected-mode-display" value="Online Live Call Session" readonly style="width:100%; background:#000; border:1px solid var(--theme-yellow); color:var(--theme-yellow); padding:10px; border-radius:6px; font-weight:800; margin-top:4px; font-family:var(--font-body);">
+              </div>
+
+              <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+                <div>
+                  <label style="color:#AAA; font-size:0.75rem; text-transform:uppercase; font-weight:bold;">Check-in Date</label>
+                  <input type="date" id="book-date" value="2026-10-06" required style="width:100%; background:#000; border:1px solid #333; color:#FFF; padding:10px; border-radius:6px; box-sizing:border-box; margin-top:4px; font-family:var(--font-body); font-weight:bold;">
+                </div>
+                <div>
+                  <label style="color:#AAA; font-size:0.75rem; text-transform:uppercase; font-weight:bold;">Check-in & Check-out Time Slot</label>
+                  <select id="book-time" style="width:100%; background:#000; border:1px solid #333; color:#FFF; padding:10px; border-radius:6px; margin-top:4px; font-family:var(--font-body); font-weight:bold;">
+                    <option value="08:00 AM - 09:00 AM IST">08:00 AM - 09:00 AM IST</option>
+                    <option value="10:00 AM - 11:00 AM IST" selected>10:00 AM - 11:00 AM IST</option>
+                    <option value="02:00 PM - 03:00 PM IST">02:00 PM - 03:00 PM IST</option>
+                    <option value="06:00 PM - 07:00 PM IST">06:00 PM - 07:00 PM IST</option>
+                    <option value="08:00 PM - 09:00 PM IST">08:00 PM - 09:00 PM IST</option>
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <label style="color:#AAA; font-size:0.75rem; text-transform:uppercase; font-weight:bold;">Session Focus Area</label>
+                <select id="book-focus" style="width:100%; background:#000; border:1px solid #333; color:#FFF; padding:10px; border-radius:6px; margin-top:4px; font-family:var(--font-body);">
+                  <option value="Hypertrophy & Strength Scaling">Hypertrophy & Strength Scaling</option>
+                  <option value="Biomechanical Lift Form Check">Biomechanical Lift Form Check</option>
+                  <option value="Mobility & QuickFix Diagnostics">Mobility & QuickFix Diagnostics</option>
+                  <option value="Nutrition & Macro Adjustment">Nutrition & Macro Adjustment</option>
+                </select>
+              </div>
+
+              <div>
+                <label style="color:#AAA; font-size:0.75rem; text-transform:uppercase; font-weight:bold;">Special Requests / Notes</label>
+                <textarea id="book-notes" placeholder="e.g. Focus on squat depth and knee stabilization during our live call..." style="width:100%; height:60px; background:#000; border:1px solid #333; color:#FFF; padding:8px; border-radius:6px; font-family:var(--font-body); font-size:0.85rem; margin-top:4px; box-sizing:border-box;"></textarea>
+              </div>
+
+              <button type="submit" class="action-btn" style="margin-top: 10px; padding: 0.8rem; font-size: 0.85rem; background: var(--theme-yellow); color: #000; border: none; width: 100%;">
+                CONFIRM APPOINTMENT BOOKING
+              </button>
+            </form>
+          </div>
+
+          <!-- Coach Connection & Confirmed Schedule Deck -->
+          <div style="display:flex; flex-direction:column; gap:1.5rem;">
+            <!-- Coach Card -->
+            <div class="bio-card" style="border-color: var(--border-color);">
+              <div style="display:flex; align-items:center; gap:12px; margin-bottom:12px;">
+                <span style="width:10px; height:10px; background:#00FF66; border-radius:50%; box-shadow: 0 0 10px #00FF66;"></span>
+                <span style="color:#00FF66; font-size:0.8rem; font-weight:bold; letter-spacing:0.5px;">ASSIGNED HEAD COACH</span>
+              </div>
+              <h3 style="font-family: var(--font-heading); font-size: 2.2rem; color: #FFF; margin:0; line-height:1;">VIKRAM SINGH</h3>
+              <p style="color: var(--text-muted); font-size: 0.85rem; margin-top: 6px;">Hypertrophy & Powerlifting Specialist • CSCS Certified</p>
+              
+              <div style="display:flex; gap:10px; margin-top:1.2rem;">
+                <button onclick="switchTab('matrix')" class="action-btn" style="flex:1; margin:0; font-size:0.75rem;">MESSAGE COACH</button>
+                <button onclick="alert('Coach switch request submitted to System Governance.')" class="action-btn" style="flex:1; margin:0; font-size:0.75rem; background:#111; color:#AAA; border-color:#333;">SWITCH COACH</button>
+              </div>
+            </div>
+
+            <!-- Confirmed Appointments List -->
+            <div class="bio-card">
+              <h4 style="font-family: var(--font-heading); font-size: 1.6rem; color: #FFF; margin-bottom: 1rem; border-bottom: 1px solid #222; padding-bottom: 8px;">
+                YOUR SCHEDULED APPOINTMENTS
+              </h4>
+              <div id="confirmed-appointments-container">
+                <!-- Dynamically rendered via JS -->
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <script>
+    let user = null;
+
+    document.addEventListener("DOMContentLoaded", () => {
+      user = FlexiDB.getAuthUser() || { id: "c_1", name: "Rahul Sharma", role: "client" };
+      if (user) {
+        document.getElementById('sidebar-name').innerText = user.name || 'Rahul Sharma';
+        document.getElementById('sidebar-avatar').innerText = (user.name || 'R').charAt(0).toUpperCase();
+      }
+
+      renderClientReviews();
+    });
+
+    // HUD TRACKERS
+    let waterDeficit = -1.20;
+    function addWater() {
+      if (waterDeficit >= 0) return;
+      waterDeficit = (parseFloat(waterDeficit) + 0.25).toFixed(2);
+      const el = document.getElementById('water-val');
+      if (waterDeficit > 0) waterDeficit = 0.00;
+      
+      if (waterDeficit >= 0) {
+        el.innerHTML = `OPTIMAL <span class="bio-unit">HYDRATED</span>`;
+        el.style.color = '#00FF66';
+      } else {
+        el.innerHTML = `${waterDeficit} <span class="bio-unit">L</span>`;
+      }
+    }
+
+    function logWeight() {
+      const val = document.getElementById('weight-input').value;
+      if (val && val > 0) {
+        document.getElementById('weight-val').innerHTML = `${val} <span class="bio-unit">KG</span>`;
+        document.getElementById('weight-input').value = '';
+      }
+    }
+
+    // MATRIX CALCULATOR
+    function toggleRoutine(btnOrItem, event) {
+      if (event) event.stopPropagation();
+      const item = btnOrItem.classList && btnOrItem.classList.contains('matrix-item') ? btnOrItem : btnOrItem.closest('.matrix-item');
+      if (!item) return;
+
+      item.classList.toggle('done');
+      
+      const btn = item.querySelector('.routine-done-btn');
+      if (btn) {
+        if (item.classList.contains('done')) {
+          btn.innerText = 'COMPLETED';
+        } else {
+          btn.innerText = 'MARK AS DONE';
+        }
+      }
+
+      const total = document.querySelectorAll('.matrix-item').length;
+      const done = document.querySelectorAll('.matrix-item.done').length;
+      const pct = Math.round((done / total) * 100);
+      
+      document.getElementById('mx-fill').style.width = pct + '%';
+      document.getElementById('mx-percent').innerText = pct + '%';
+
+      if (pct === 100) {
+        document.getElementById('mx-fill').style.background = '#00FF66';
+        document.getElementById('mx-percent').style.color = '#00FF66';
+      } else {
+        document.getElementById('mx-fill').style.background = 'var(--theme-yellow)';
+        document.getElementById('mx-percent').style.color = 'var(--theme-yellow)';
+      }
+    }
+
+    // VIDEO & MESSAGE SUBMISSION & FEEDBACK DISPLAY
+    function submitClientFormReview(videoUrl = 'https://www.w3schools.com/html/mov_bbb.mp4', fileName = '') {
+      const exName = document.getElementById('video-ex-select').value;
+      const msgTxt = document.getElementById('client-msg-input').value.trim() || 'Please check my exercise execution and form!';
+      const cid = user ? user.id : 'c_1';
+      const cname = user ? user.name : 'Rahul Sharma';
+
+      FlexiDB.submitFormReview(cid, cname, exName, videoUrl, msgTxt);
+      FlexiDB.submitClientRequest({
+        clientId: cid,
+        clientName: cname,
+        clientEmail: user ? user.email : 'client@flexifit.com',
+        clientPlan: user ? user.plan : 'pro',
+        category: 'Form / Technique Issue',
+        subject: exName,
+        message: msgTxt,
+        attachmentName: fileName
+      });
+
+      document.getElementById('client-msg-input').value = '';
+      renderClientReviews();
+      alert('Message & request sent directly to Coach Vikram Singh!');
+    }
+
+    function handleFormVideoSelect(input) {
+      if (input.files && input.files[0]) {
+        const file = input.files[0];
+        const url = URL.createObjectURL(file);
+        FlexiDB.addSharedFile({
+          ownerId: user ? user.id : 'c_1',
+          ownerName: user ? user.name : 'Rahul Sharma',
+          ownerRole: 'client',
+          targetClientId: user ? user.id : 'c_1',
+          title: `Form Video: ${document.getElementById('video-ex-select')?.value || file.name}`,
+          fileName: file.name,
+          fileType: file.type || 'video/mp4',
+          fileSize: file.size,
+          category: 'Form Check Clip',
+          dataUrl: url
+        });
+        submitClientFormReview(url, file.name);
+      } else {
+        submitClientFormReview();
+      }
+    }
+
+    function renderClientReviews() {
+      const container = document.getElementById('ai-scan-status');
+      const reviews = FlexiDB.getFormReviewsForClient(user ? user.id : 'c_1');
+
+      if (!reviews || reviews.length === 0) {
+        container.innerHTML = `<div style="font-size:0.8rem; color:#888;">No video or message submissions yet. Submit a message or video clip above.</div>`;
+        return;
+      }
+
+      const clearHeaderHtml = `
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; border-bottom:1px solid #222; padding-bottom:8px;">
+          <span style="color:#AAA; font-size:0.75rem; font-weight:bold; text-transform:uppercase;">OUTGOING MESSAGES (${reviews.length})</span>
+          <button onclick="handleClearClientMessages()" style="background:#222; color:#FF8888; border:1px solid #FF4444; padding:3px 8px; border-radius:4px; font-size:0.7rem; font-weight:bold; cursor:pointer;">CLEAR ALL MESSAGES</button>
+        </div>
+      `;
+
+      container.innerHTML = clearHeaderHtml + reviews.map(latest => `
+        <div style="background:#0a0a0a; border:1px solid ${latest.status === 'REVIEWED' ? '#00FF66' : 'var(--theme-yellow)'}; padding:12px; border-radius:8px; margin-bottom:10px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+            <span style="color:${latest.status === 'REVIEWED' ? '#00FF66' : 'var(--theme-yellow)'}; font-weight:bold; font-size:0.75rem; text-transform:uppercase;">
+              ${latest.status === 'REVIEWED' ? '[COACH REPLY RECEIVED]' : '[AWAITING COACH REVIEW]'}
+            </span>
+            <div style="display:flex; align-items:center; gap:8px;">
+              <span style="color:#666; font-size:0.7rem;">${latest.submittedAt}</span>
+              <button onclick="handleDeleteSingleMessage(${latest.id})" style="background:transparent; color:#FF8888; border:none; font-size:0.7rem; font-weight:bold; cursor:pointer;">CLEAR</button>
+            </div>
+          </div>
+
+          <div style="color:#FFF; font-size:0.85rem; font-weight:bold; margin-bottom:4px;">${latest.exercise}</div>
+          
+          ${latest.messageNote ? `
+            <div style="color:#AAA; font-size:0.8rem; font-style:italic; background:#111; padding:6px 8px; border-radius:4px; margin-bottom:8px;">
+              <strong>Your Note:</strong> "${latest.messageNote}"
+            </div>
+          ` : ''}
+
+          ${latest.status === 'REVIEWED' ? `
+            <div style="background:rgba(0,255,102,0.15); border-left:3px solid #00FF66; padding:8px 10px; border-radius:4px; margin-top:6px;">
+              <div style="color:#00FF66; font-weight:bold; font-size:0.75rem;">COACH VIKRAM SINGH REPLY:</div>
+              <div style="color:#FFF; font-size:0.85rem; font-weight:600; margin-top:2px;">"${latest.reply}"</div>
+            </div>
+          ` : ''}
+        </div>
+      `).join('');
+    }
+
+    function handleClearClientMessages() {
+      if (confirm("Are you sure you want to clear all sent messages and coach replies from your inbox?")) {
+        FlexiDB.clearClientFormReviews(user ? user.id : 'c_1');
+        renderClientReviews();
+      }
+    }
+
+    function handleDeleteSingleMessage(id) {
+      FlexiDB.deleteFormReview(id);
+      renderClientReviews();
+    }
+
+    // GROCERY GENERATOR
+    function generateGroceryList() {
+      const items = [
+        "Chicken Breast (5 kg)",
+        "Eggs (4 Dozen)",
+        "Rolled Oats (2 kg)",
+        "Whey Isolate Protein (1 Tub)",
+        "Basmati Rice (5 kg)",
+        "Sweet Potatoes (3 kg)",
+        "Peanut Butter (1 Jar)",
+        "Spinach & Broccoli (2 kg)"
+      ];
+
+      const container = document.getElementById('grocery-checklist-container');
+      const grid = document.getElementById('grocery-items-grid');
+      container.style.display = 'block';
+      
+      grid.innerHTML = items.map(item => `
+        <div style="background:#000; border:1px solid #333; padding:10px; border-radius:6px; color:#FFF; font-size:0.85rem;">
+          <input type="checkbox" style="accent-color:var(--theme-yellow); margin-right:8px;"> ${item}
+        </div>
+      `).join('');
+
+      const textContent = "FlexiFit 14-Day Hypertrophy Grocery Plan:\n\n" + items.map(i => "- " + i).join("\n");
+      const blob = new Blob([textContent], { type: 'text/plain' });
+      const anchor = document.createElement('a');
+      anchor.href = URL.createObjectURL(blob);
+      anchor.download = 'FlexiFit_14Day_Grocery_Plan.txt';
+      anchor.click();
+    }
+
+
+    // --- QUICKFIX CORE ENGINE (STEP-BY-STEP PAIN RELIEF) ---
+    const QUICKFIX_DATA = {
+      "Shoulders": {
+        stiffnessFix: {
+          title: "Shoulder Decompression & Thoracic Mobility Protocol",
+          duration: "3 Minutes",
+          steps: [
+            "<strong>Step 1: Doorway Chest & Bicep Decompression (60s)</strong><br>Stand in a doorway, place elbows at 90° against the frame, step one foot forward and gently lean your torso through until you feel a deep chest and anterior shoulder stretch. Breathe deeply into your ribcage.",
+            "<strong>Step 2: Scapular Wall Slides (10 Controlled Reps)</strong><br>Stand with back and glutes flat against a wall. Raise arms into a 'W' position, slowly slide hands upward into a 'Y' while keeping elbows and wrists flat against the wall to engage rear scapular stabilizers.",
+            "<strong>Step 3: Pendulum & Cross-Body Release (60s)</strong><br>Lean forward with one hand resting on a bench. Let your affected arm hang freely toward the floor and make passive circular motions using momentum to release joint capsule tension."
+          ]
+        },
+        substitution: {
+          original: "Barbell Back Squat / Overhead Barbell Press",
+          substitute: "Neutral-Grip Dumbbell Press or Floor Press (85kg)",
+          reason: "Limits extreme shoulder impingement & capsular strain while maintaining chest/shoulder hypertrophy stimulus."
+        }
+      },
+      "Lower Back": {
+        stiffnessFix: {
+          title: "Lumbar Decompression & Glute Activation Protocol",
+          duration: "3 Minutes",
+          steps: [
+            "<strong>Step 1: Cat-Cow Lumbar Mobilization (60s Continuous)</strong><br>Get on all fours. Inhale as you arch your spine downward and lift your chest (Cow). Exhale slowly as you round your spine toward the ceiling, tucking your chin and tailbone (Cat) to decompress spinal discs.",
+            "<strong>Step 2: Bird-Dog Core & Lumbar Stabilization (10 Reps/Side)</strong><br>On all fours, extend your right arm forward and left leg backward until parallel with the floor. Hold for 2 seconds at full extension to activate deep lumbar multifidus core stabilizers.",
+            "<strong>Step 3: Child's Pose with Lateral Stretch (60s Hold)</strong><br>Sit back onto your heels with knees wide and arms extended forward. Walk both hands 45° to the right to open up the left Q.L. lumbar muscle. Inhale deeply into your lower abdomen."
+          ]
+        },
+        substitution: {
+          original: "BARBELL BACK SQUAT",
+          substitute: "LEG PRESS (80KG) - QUICKFIX MODIFIED",
+          reason: "Completely removes spinal axial loading forces while delivering 100% target quad stimulation."
+        }
+      },
+      "Knees": {
+        stiffnessFix: {
+          title: "Patellar Tendon Floss & VMO Quad Warm-up Protocol",
+          duration: "3 Minutes",
+          steps: [
+            "<strong>Step 1: Standing Quad & Tendon Lengthening (60s/Leg)</strong><br>Stand near a wall for balance, bend your knee backward, grasp your ankle with your hand, and pull your heel toward your glute while tucking your pelvis forward to relieve patellar tendon pressure.",
+            "<strong>Step 2: Wall Tibialis Shin Raises (20 Reps)</strong><br>Stand with back flat against a wall, feet 12 inches forward. Flex your ankles upward, lifting toes as high as possible. Hold for 1 second to strengthen tibialis anterior and absorb knee joint impact.",
+            "<strong>Step 3: Backward Walking / Step-Downs (60s)</strong><br>Walk backward slowly for 60 seconds landing toe-to-heel, focusing on controlled eccentric knee flexion to pump synovial fluid through the knee capsule."
+          ]
+        },
+        substitution: {
+          original: "BULGARIAN SPLIT SQUATS",
+          substitute: "SPANISH SQUAT ISO-HOLD / ROMANIAN DEADLIFT",
+          reason: "Reduces patellofemoral shear stress while engaging glutes and hamstrings."
+        }
+      },
+      "Hips": {
+        stiffnessFix: {
+          title: "Hip Joint Decompression & 90/90 Mobility Protocol",
+          duration: "3 Minutes",
+          steps: [
+            "<strong>Step 1: 90/90 Seated Hip Rotations (60s Continuous)</strong><br>Sit on the floor with front leg bent at 90° in front of you and rear leg bent at 90° to the side. Gently lean your torso forward over your front shin with a flat back to release deep rotator tightness.",
+            "<strong>Step 2: Half-Kneeling Hip Flexor Drive (60s/Side)</strong><br>Kneel on your left knee with right foot forward. Squeeze your left glute tightly and push your pelvis forward until a stretch is felt in the front left hip. Raise left arm overhead for maximum reach.",
+            "<strong>Step 3: Glute Bridge Iso-Activation (12 Reps)</strong><br>Lie flat on your back with knees bent. Squeeze your glutes and drive through heels to lift hips until forming a straight line. Hold for 3 seconds at peak contraction."
+          ]
+        },
+        substitution: {
+          original: "ROMANIAN DEADLIFT",
+          substitute: "NARROW-STANCE GOBLET SQUAT OR HAMSTRING CURLS",
+          reason: "Reduces extreme hip abduction angles while maintaining lower body mechanical work."
+        }
+      },
+      "Neck": {
+        stiffnessFix: {
+          title: "Cervical Spine Relief & Upper Trap Lengthening Protocol",
+          duration: "3 Minutes",
+          steps: [
+            "<strong>Step 1: Isometric Chin Retractions (12 Reps)</strong><br>Sit upright with shoulders pulled back. Look straight ahead, pull your chin straight backward as if making a double chin. Hold for 2 seconds to correct forward-head alignment.",
+            "<strong>Step 2: Seated Upper Trap Lateral Stretch (45s/Side)</strong><br>Sit on a chair and hold the seat edge with your right hand. Tilt your left ear toward your left shoulder while gently resting left hand on head for guidance. Breathe deeply.",
+            "<strong>Step 3: Thoracic Extension over Chair (8 Reps)</strong><br>Sit back against a firm chair with back support at mid-spine. Interlock fingers behind your neck, support your head, and lean backward over the chair back while exhaling."
+          ]
+        },
+        substitution: {
+          original: "Barbell Heavy Shrugs / Behind-Neck Press",
+          substitute: "Cable Rope Face Pulls or Dumbbell Lateral Raises",
+          reason: "Shifts strain away from levator scapulae to rear delts and mid traps."
+        }
+      },
+      "Ankles": {
+        stiffnessFix: {
+          title: "Ankle Dorsiflexion Mobilization & Calf Release Protocol",
+          duration: "3 Minutes",
+          steps: [
+            "<strong>Step 1: Knee-to-Wall Dorsiflexion Drives (12 Reps/Foot)</strong><br>Stand facing a wall with toes 4 inches away. Keep your heel glued firmly to the floor and drive your knee forward to touch the wall. Hold for 2 seconds to increase joint mobility.",
+            "<strong>Step 2: Eccentric Calf Lowers on Step (12 Reps/Leg)</strong><br>Stand on the edge of a step with heels hanging off. Raise up onto both toes, shift weight to one leg, and slowly lower your heel below step level over 4 seconds.",
+            "<strong>Step 3: Soleus Wall Stretch (45s/Side)</strong><br>Stand 1 foot from a wall, bend both knees slightly while keeping back heel flat on ground to target the deeper soleus calf muscle."
+          ]
+        },
+        substitution: {
+          original: "Flat-Foot Pistol Squat / Box Jumps",
+          substitute: "Heels-Elevated Goblet Squat",
+          reason: "Heel elevation reduces required ankle dorsiflexion angle while protecting joint capsule."
+        }
+      }
+    };
+
+    let selectedBodyPart = null;
+
+    function toggleBodyView(view) {
+      const btnFront = document.getElementById('btn-view-front');
+      const btnBack = document.getElementById('btn-view-back');
+      const title = document.getElementById('body-view-title');
+      const container = document.getElementById('body-regions-grid');
+
+      if (view === 'front') {
+        btnFront.style.background = 'var(--theme-yellow)';
+        btnFront.style.color = '#000';
+        btnBack.style.background = '#1a1a1a';
+        btnBack.style.color = 'var(--theme-yellow)';
+        title.innerText = 'ANATOMICAL BODY MAP (FRONT VIEW)';
+
+        container.innerHTML = `
+          <div class="body-part-card" onclick="selectBodyPart('Neck')"><strong>NECK</strong></div>
+          <div class="body-part-card" onclick="selectBodyPart('Shoulders')"><strong>SHOULDERS</strong></div>
+          <div class="body-part-card" onclick="selectBodyPart('Hips')"><strong>HIPS</strong></div>
+          <div class="body-part-card" onclick="selectBodyPart('Knees')"><strong>KNEES</strong></div>
+          <div class="body-part-card" onclick="selectBodyPart('Ankles')"><strong>ANKLES</strong></div>
+          <div class="body-part-card" onclick="selectBodyPart('Lower Back')"><strong>LOWER BACK</strong></div>
+        `;
+      } else {
+        btnBack.style.background = 'var(--theme-yellow)';
+        btnBack.style.color = '#000';
+        btnFront.style.background = '#1a1a1a';
+        btnFront.style.color = 'var(--theme-yellow)';
+        title.innerText = 'ANATOMICAL BODY MAP (BACK VIEW)';
+
+        container.innerHTML = `
+          <div class="body-part-card" onclick="selectBodyPart('Lower Back')"><strong>LOWER BACK & LUMBAR</strong></div>
+          <div class="body-part-card" onclick="selectBodyPart('Shoulders')"><strong>POSTERIOR DELTS</strong></div>
+          <div class="body-part-card" onclick="selectBodyPart('Hips')"><strong>GLUTES & HIPS</strong></div>
+          <div class="body-part-card" onclick="selectBodyPart('Knees')"><strong>HAMSTRINGS & KNEES</strong></div>
+        `;
+      }
+    }
+
+    function selectBodyPart(part) {
+      selectedBodyPart = part;
+      document.querySelectorAll('.body-part-card').forEach(c => c.classList.remove('active'));
+      event.currentTarget.classList.add('active');
+
+      const container = document.getElementById('quickfix-output-container');
+      container.style.alignItems = 'stretch';
+      container.style.textAlign = 'left';
+
+      container.innerHTML = `
+        <div style="background:#000; border:1px solid var(--theme-yellow); border-radius:10px; padding:1.5rem;">
+          <div style="color:var(--theme-yellow); font-size:0.75rem; font-weight:800; text-transform:uppercase;">STEP 1: SYMPTOM CHECK</div>
+          <h3 style="font-family:var(--font-heading); font-size:2.2rem; color:#FFF; margin:4px 0 12px 0; letter-spacing:1px;">REGION: ${part.toUpperCase()}</h3>
+          <p style="color:#AAA; font-size:0.9rem; margin-bottom:1.5rem;">How does your ${part} feel right now?</p>
+
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:15px;">
+            <button onclick="handleSymptomChoice('${part}', 'stiff')" style="background:#141414; border:2px solid var(--theme-yellow); color:#FFF; padding:1.2rem; border-radius:8px; cursor:pointer; text-align:left;">
+              <div style="color:var(--theme-yellow); font-weight:800; font-size:1.1rem; margin-bottom:4px;">TIGHT / STIFF</div>
+              <div style="color:#888; font-size:0.8rem;">Stiffness from sitting, mild muscle restriction, or general tightness.</div>
+            </button>
+
+            <button onclick="handleSymptomChoice('${part}', 'pain')" style="background:#1f0a0a; border:2px solid #FF4444; color:#FFF; padding:1.2rem; border-radius:8px; cursor:pointer; text-align:left;">
+              <div style="color:#FF4444; font-weight:800; font-size:1.1rem; margin-bottom:4px;">SHARP PAIN</div>
+              <div style="color:#AAA; font-size:0.8rem;">Acute pinching pain, nerve sensation, or joint pain under load.</div>
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function handleSymptomChoice(part, symptom) {
+      const container = document.getElementById('quickfix-output-container');
+
+      if (symptom === 'pain') {
+        container.innerHTML = `
+          <div style="background:rgba(255,68,68,0.1); border:2px solid #FF4444; border-radius:10px; padding:2rem;">
+            <div style="color:#FF4444; font-weight:900; font-size:1rem; letter-spacing:1px; margin-bottom:8px;">HARD STOP MEDICAL ADVISORY</div>
+            <h3 style="font-family:var(--font-heading); font-size:2.4rem; color:#FFF; margin-bottom:12px; letter-spacing:1px;">ACUTE PAIN DETECTED IN ${part.toUpperCase()}</h3>
+            <p style="color:#DDD; font-size:0.95rem; line-height:1.6; margin-bottom:1.5rem;">
+              Sharp or acute pain indicates potential structural tissue strain, joint impingement, or ligament inflammation. Avoid heavy loading on your ${part} today.
+            </p>
+
+            <div style="background:#000; border:1px solid #FF4444; padding:1rem; border-radius:6px; color:#AAA; font-size:0.85rem; margin-bottom:1.5rem;">
+              <strong>Recommended Action Protocol:</strong><br>
+              1. Skip axial loading lifts (Squats, Deadlifts, Heavy Presses) today.<br>
+              2. Apply ice/cold therapy to the affected area.<br>
+              3. Consult a licensed physical therapist or medical physician.
+            </div>
+
+            <button onclick="switchTab('matrix')" class="action-btn" style="background:#FF4444; color:#000; border-color:#FF4444; font-size:0.85rem; padding:0.8rem 1.5rem;">RETURN TO WORKOUTS & SKIP LOADED LIFTS</button>
+          </div>
+        `;
+        return;
+      }
+
+      // STIFF / TIGHT FIX & PIVOT
+      const data = QUICKFIX_DATA[part] || QUICKFIX_DATA["Lower Back"];
+
+      container.innerHTML = `
+        <div style="display:flex; flex-direction:column; gap:1.5rem; width:100%;">
+          <!-- PREP FLOW CARD (STEP-BY-STEP TEXT INSTRUCTIONS) -->
+          <div style="background:#0a0a0a; border:1px solid #00FF66; border-radius:10px; padding:1.5rem;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+              <div>
+                <span style="background:#00FF66; color:#000; font-weight:900; font-size:0.7rem; padding:3px 6px; border-radius:4px; text-transform:uppercase;">3-MINUTE GUIDED MOBILITY FLOW</span>
+                <h3 style="font-family:var(--font-heading); font-size:2rem; color:#FFF; margin:4px 0 0 0; letter-spacing:1px;">${data.stiffnessFix.title}</h3>
+              </div>
+              <div style="text-align:right;">
+                <span style="background:rgba(0,255,102,0.15); color:#00FF66; border:1px solid #00FF66; font-size:0.75rem; font-weight:800; padding:4px 10px; border-radius:4px;">SELF-PACED FLOW</span>
+              </div>
+            </div>
+
+            <div style="background:#000; padding:15px; border-radius:8px; border:1px solid #222;">
+              <div style="color:var(--theme-yellow); font-size:0.8rem; font-weight:800; text-transform:uppercase; margin-bottom:8px;">Step-by-Step Pain & Tension Release Instructions:</div>
+              <div style="color:#DDD; font-size:0.85rem; line-height:1.7; display:flex; flex-direction:column; gap:10px;">
+                ${data.stiffnessFix.steps.map(s => `<div style="background:#111; padding:10px; border-radius:6px; border-left:3px solid #00FF66;">${s}</div>`).join('')}
+              </div>
+            </div>
+          </div>
+
+          <!-- THE PIVOT: EXERCISE SUBSTITUTION CARD -->
+          <div style="background:#0a0a0a; border:1px solid var(--theme-yellow); border-radius:10px; padding:1.5rem;">
+            <div style="color:var(--theme-yellow); font-size:0.75rem; font-weight:800; text-transform:uppercase; margin-bottom:4px;">THE PIVOT: BIOMECHANICAL SUBSTITUTION</div>
+            <h4 style="font-family:var(--font-heading); font-size:1.8rem; color:#FFF; margin-bottom:8px; letter-spacing:1px;">SAFE EXERCISE ALTERNATIVE FOR TODAY</h4>
+
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; background:#000; padding:12px; border-radius:6px; border:1px solid #333; margin-bottom:12px;">
+              <div>
+                <span style="color:#FF4444; font-size:0.7rem; font-weight:bold; text-transform:uppercase;">Scheduled Exercise</span>
+                <div style="color:#FFF; font-weight:bold; font-size:0.9rem; margin-top:2px;">${data.substitution.original}</div>
+              </div>
+              <div>
+                <span style="color:#00FF66; font-size:0.7rem; font-weight:bold; text-transform:uppercase;">Safe Biomechanical Substitute</span>
+                <div style="color:#00FF66; font-weight:bold; font-size:0.9rem; margin-top:2px;">${data.substitution.substitute}</div>
+              </div>
+            </div>
+
+            <p style="color:#AAA; font-size:0.8rem; margin-bottom:12px;">
+              <strong>Biomechanical Rationale:</strong> ${data.substitution.reason}
+            </p>
+
+            <button onclick="applySubstitution('${data.substitution.original}', '${data.substitution.substitute}')" class="action-btn" style="width:100%; padding:0.9rem; font-size:0.85rem;">
+              APPLY SUBSTITUTION TO TODAY'S WORKOUT PROTOCOL
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function applySubstitution(original, substitute) {
+      const matrixItems = document.querySelectorAll('#matrix .matrix-item');
+      if (matrixItems && matrixItems.length > 0) {
+        const firstTitle = matrixItems[0].querySelector('.mx-title');
+        if (firstTitle) {
+          firstTitle.innerText = substitute;
+        }
+      }
+      alert(`Workout Routine Updated! '${original}' has been replaced with '${substitute}'.`);
+      switchTab('matrix', document.getElementById('nav-matrix'));
+    }
+
+    // COACH APPOINTMENT HUB LOGIC
+    let currentSelectedMode = "Online Live Call Session";
+
+    function selectBookingMode(mode) {
+      currentSelectedMode = mode;
+      const modeDisplay = document.getElementById('book-selected-mode-display');
+      if (modeDisplay) modeDisplay.value = mode;
+
+      const onlineCard = document.getElementById('card-mode-online');
+      const inpersonCard = document.getElementById('card-mode-inperson');
+      const onlineBadge = document.getElementById('badge-online');
+      const inpersonBadge = document.getElementById('badge-inperson');
+
+      if (!onlineCard || !inpersonCard) return;
+
+      if (mode === 'Online Live Call Session') {
+        onlineCard.style.borderColor = 'var(--theme-yellow)';
+        onlineCard.style.borderWidth = '2px';
+        if (onlineBadge) {
+          onlineBadge.innerText = '[ SELECTED ]';
+          onlineBadge.style.color = 'var(--theme-yellow)';
+        }
+
+        inpersonCard.style.borderColor = '#333';
+        inpersonCard.style.borderWidth = '1px';
+        if (inpersonBadge) {
+          inpersonBadge.innerText = '[ SELECT ]';
+          inpersonBadge.style.color = '#666';
+        }
+      } else {
+        inpersonCard.style.borderColor = '#00CCFF';
+        inpersonCard.style.borderWidth = '2px';
+        if (inpersonBadge) {
+          inpersonBadge.innerText = '[ SELECTED ]';
+          inpersonBadge.style.color = '#00CCFF';
+        }
+
+        onlineCard.style.borderColor = '#333';
+        onlineCard.style.borderWidth = '1px';
+        if (onlineBadge) {
+          onlineBadge.innerText = '[ SELECT ]';
+          onlineBadge.style.color = '#666';
+        }
+      }
+    }
+
+    function handleBookAppointment(e) {
+      e.preventDefault();
+      const date = document.getElementById('book-date').value;
+      const time = document.getElementById('book-time').value;
+      const focus = document.getElementById('book-focus').value;
+      const notes = document.getElementById('book-notes').value.trim();
+
+      FlexiDB.bookAppointment({
+        clientId: user ? user.id : 'c_1',
+        clientName: user ? user.name : 'Rahul Sharma',
+        mode: currentSelectedMode,
+        date: date,
+        time: time,
+        focus: focus,
+        notes: notes
+      });
+
+      const notesField = document.getElementById('book-notes');
+      if (notesField) notesField.value = '';
+
+      renderAppointments();
+      alert(`Success! Your ${currentSelectedMode} has been confirmed for ${date} at ${time}.`);
+    }
+
+    function renderAppointments() {
+      const container = document.getElementById('confirmed-appointments-container');
+      if (!container) return;
+
+      const appts = FlexiDB.getAppointmentsForClient(user ? user.id : 'c_1');
+      if (!appts || appts.length === 0) {
+        container.innerHTML = `<div style="color:#888; font-size:0.85rem; padding:10px 0;">No upcoming appointments scheduled yet.</div>`;
+        return;
+      }
+
+      container.innerHTML = appts.map(a => `
+        <div style="background:#000; border:1px solid ${a.mode.includes('Online') ? 'var(--theme-yellow)' : '#00CCFF'}; border-radius:8px; padding:12px; margin-bottom:10px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+            <span style="color:${a.mode.includes('Online') ? 'var(--theme-yellow)' : '#00CCFF'}; font-weight:800; font-size:0.75rem; text-transform:uppercase;">
+              ${a.mode}
+            </span>
+            <button onclick="handleCancelAppointment(${a.id})" style="background:transparent; color:#FF8888; border:none; font-size:0.7rem; font-weight:bold; cursor:pointer;">CANCEL</button>
+          </div>
+          <div style="color:#FFF; font-weight:bold; font-size:0.95rem;">${a.date} @ ${a.time}</div>
+          <div style="color:#AAA; font-size:0.8rem; margin-top:2px;">Focus: ${a.focus}</div>
+          ${a.notes ? `<div style="color:#777; font-size:0.75rem; font-style:italic; margin-top:4px;">Note: "${a.notes}"</div>` : ''}
+        </div>
+      `).join('');
+    }
+
+    function handleCancelAppointment(id) {
+      if (confirm("Are you sure you want to cancel this appointment?")) {
+        FlexiDB.cancelAppointment(id);
+        renderAppointments();
+      }
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      user = FlexiDB.getAuthUser() || { id: "c_1", name: "Rahul Sharma", role: "client" };
+      if (user) {
+        document.getElementById('sidebar-name').innerText = user.name || 'Rahul Sharma';
+        document.getElementById('sidebar-avatar').innerText = (user.name || 'R').charAt(0).toUpperCase();
+      }
+
+      toggleBodyView('front');
+      renderClientReviews();
+      renderAppointments();
+    });
+
+    // TAB NAVIGATION
+    function switchTab(tabId, clickedEl) {
+      document.querySelectorAll('.sidebar-link').forEach(link => link.classList.remove('active'));
+      
+      const linkEl = clickedEl || document.getElementById('nav-' + tabId);
+      if (linkEl) linkEl.classList.add('active');
+
+      document.querySelectorAll('.subpage').forEach(page => page.classList.remove('active'));
+      const targetPage = document.getElementById(tabId);
+      if (targetPage) targetPage.classList.add('active');
+    }
+  </script>
+</body>
+</html>

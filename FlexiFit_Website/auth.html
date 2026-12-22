@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FlexiFit | Enter The Eco System</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Outfit:wght@300;400;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <script src="db.js"></script>
+    <style>
+        body { background: #000; overflow-x: hidden; color: #FFF; font-family: var(--font-body); }
+        
+        .auth-container { display: flex; min-height: 100vh; }
+        
+        .auth-splash { flex: 1; background: url('https://images.unsplash.com/photo-1571019614242-c5c5dee9f50b?ixlib=rb-4.0.3&auto=format&fit=crop&w=1400&q=80') center/cover; position: relative; display: flex; align-items: center; justify-content: center; padding: 2.5rem; overflow: hidden;}
+        .auth-splash::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to right, rgba(0,0,0,0.6), #000); }
+        .splash-content { position: relative; z-index: 10; max-width: 440px; text-align: center;}
+        
+        .auth-logo { font-size: 2.2rem; font-family: var(--font-heading); color: #FFF; text-decoration: none; display: inline-block; margin-bottom: 1rem; letter-spacing: 2px;}
+        .auth-logo span { color: var(--theme-yellow); }
+        
+        .auth-panel { flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 2.5rem 3rem; max-width: 580px; background: #000; position: relative; }
+        
+        .auth-back { position: absolute; top: 1.5rem; right: 2.5rem; color: var(--text-muted); text-decoration: none; font-size: 0.75rem; font-weight: 800; letter-spacing: 1.5px; text-transform: uppercase; }
+        .auth-back:hover { color: var(--theme-yellow); }
+        
+        .auth-switch { display: flex; background: #111; border-radius: 50px; padding: 3px; margin-bottom: 1.5rem; border: 1px solid #222;}
+        .auth-tab { flex: 1; text-align: center; color: #888; font-family: var(--font-heading); font-size: 1rem; cursor: pointer; transition: 0.3s; padding: 0.55rem; border-radius: 50px;}
+        .auth-tab.active { background: var(--theme-yellow); color: #000; font-weight: bold; }
+
+        .auth-form { display: none; }
+        .auth-form.active { display: block; }
+
+        .input-group { margin-bottom: 1rem; }
+        .input-group label { display: block; color: var(--text-muted); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 1.2px; font-weight: 800; margin-bottom: 5px; }
+        .input-group input, .input-group select { width: 100%; padding: 0.75rem 1rem; background: #0a0a0a; border: 1px solid #333; color: #FFF; font-family: var(--font-body); border-radius: 6px; font-size: 0.88rem; }
+        .input-group input:focus, .input-group select:focus { outline: none; border-color: var(--theme-yellow); }
+
+        .credentials-box {
+            background: #0a0a0a;
+            border: 1px solid #222;
+            border-left: 3px solid var(--theme-yellow);
+            padding: 0.9rem;
+            border-radius: 6px;
+            margin-bottom: 1.2rem;
+        }
+        .cred-title {
+            font-size: 0.72rem;
+            font-weight: 800;
+            color: var(--theme-yellow);
+            letter-spacing: 1.2px;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .cred-cards {
+            display: flex;
+            gap: 10px;
+        }
+        .cred-card {
+            flex: 1;
+            background: #121212;
+            padding: 8px 10px;
+            border-radius: 4px;
+            border: 1px solid #282828;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .cred-card:hover {
+            border-color: var(--theme-yellow);
+            background: #181818;
+        }
+        .cred-role {
+            font-size: 0.78rem;
+            font-weight: 800;
+            color: #FFF;
+            font-family: var(--font-heading);
+            letter-spacing: 1px;
+        }
+        .cred-detail {
+            font-size: 0.75rem;
+            color: #AAA;
+            font-family: monospace;
+            margin-top: 2px;
+        }
+        .view-pass-btn:hover {
+            color: var(--theme-yellow) !important;
+        }
+
+        .locked-profile-banner {
+            display: none;
+            background: #0a0a0c;
+            border: 1px solid rgba(255, 206, 0, 0.45);
+            border-left: 4px solid var(--theme-yellow);
+            border-radius: 8px;
+            padding: 1rem 1.1rem;
+            margin-bottom: 1.25rem;
+        }
+        .locked-profile-banner.active {
+            display: block;
+        }
+        .locked-profile-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+        .locked-avatar {
+            width: 40px;
+            height: 40px;
+            min-width: 40px;
+            border-radius: 50%;
+            background: var(--theme-yellow);
+            color: #000;
+            font-weight: 900;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9rem;
+        }
+        .locked-plan-pill {
+            background: rgba(255, 206, 0, 0.14);
+            color: var(--theme-yellow);
+            border: 1px solid rgba(255, 206, 0, 0.45);
+            padding: 4px 10px;
+            border-radius: 4px;
+            font-size: 0.68rem;
+            font-weight: 800;
+            letter-spacing: 0.8px;
+            text-transform: uppercase;
+            white-space: nowrap;
+        }
+        .switch-account-row {
+            margin-top: 1rem;
+            text-align: center;
+            font-size: 0.76rem;
+            color: #777;
+        }
+        .switch-account-link {
+            background: none;
+            border: none;
+            color: var(--theme-yellow);
+            cursor: pointer;
+            font-size: 0.76rem;
+            font-weight: 700;
+            text-decoration: underline;
+            padding: 0;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="auth-container">
+        <!-- Visual Splash Deck -->
+        <div class="auth-splash">
+            <div class="splash-content">
+                <a href="index.html" class="auth-logo">FLEXI<span>FIT</span></a>
+                <h2 style="font-family: var(--font-heading); font-size: 2.6rem; color: #FFF; line-height: 1; margin-bottom: 0.8rem;">ENTER THE <span style="color:var(--theme-yellow);">ECO SYSTEM</span></h2>
+                <p style="color: #AAA; font-size: 0.95rem; line-height: 1.5;" id="splash-subtitle">Pick up exactly where you left off.</p>
+            </div>
+        </div>
+
+        <!-- Forms Deck -->
+        <div class="auth-panel">
+            <a href="index.html" class="auth-back">RETURN HOME</a>
+
+            <!-- Created Profile Single-Login Banner -->
+            <div id="locked-profile-banner" class="locked-profile-banner">
+                <div class="locked-profile-header">
+                    <div style="display:flex; align-items:center; gap:10px;">
+                        <div class="locked-avatar" id="locked-avatar">FF</div>
+                        <div>
+                            <div style="font-size:0.65rem; color:#888; font-weight:800; text-transform:uppercase; letter-spacing:1px;">PROFILE LOGIN</div>
+                            <div style="font-size:1.05rem; font-weight:800; color:#FFF;" id="locked-name">Member Name</div>
+                            <div style="font-size:0.75rem; color:#AAA; font-family:monospace;" id="locked-email">user@flexifit.com</div>
+                        </div>
+                    </div>
+                    <span class="locked-plan-pill" id="locked-plan-pill">PRO PLAN ONLY</span>
+                </div>
+                <div style="font-size:0.72rem; color:#9CA3AF; margin-top:8px; border-top:1px solid #1E2026; padding-top:7px;" id="locked-note">
+                    Log in with this profile name to enter your assigned plan. Other plans cannot be accessed.
+                </div>
+            </div>
+
+            <!-- Clean Working Credentials Reference -->
+            <div class="credentials-box" id="credentials-box">
+                <div class="cred-title">
+                    <span>SYSTEM CREDENTIALS</span>
+                </div>
+                <div class="cred-cards">
+                    <div class="cred-card" onclick="autoFill('trainer@flexifit.com', 'trainer123')">
+                        <div class="cred-role">TRAINER DECK</div>
+                        <div class="cred-detail">trainer@flexifit.com</div>
+                    </div>
+                    <div class="cred-card" onclick="autoFill('admin@flexifit.com', 'admin123')">
+                        <div class="cred-role">ADMIN CONSOLE</div>
+                        <div class="cred-detail">admin@flexifit.com</div>
+                    </div>
+                    <div class="cred-card" onclick="autoFill('client@flexifit.com', 'client123')">
+                        <div class="cred-role">MEMBER DECK</div>
+                        <div class="cred-detail">client@flexifit.com</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="auth-switch" id="auth-switch-bar">
+                <div class="auth-tab active" id="tab-btn-login" onclick="switchTab('login', this)">LOGIN SESSION</div>
+                <div class="auth-tab" id="tab-btn-signup" onclick="switchTab('signup', this)">CREATE PROFILE</div>
+            </div>
+
+            <!-- Login Form -->
+            <form id="form-login" class="auth-form active" onsubmit="handleLogin(event)">
+                <div class="input-group" id="login-email-group">
+                    <label id="login-email-label">Email Address or Role (trainer / admin)</label>
+                    <input type="text" id="login-email" required placeholder="trainer@flexifit.com">
+                </div>
+                <div class="input-group">
+                    <label>Password</label>
+                    <div style="position: relative; display: flex; align-items: center;">
+                        <input type="password" id="login-pass" required placeholder="••••••••" style="padding-right: 42px;">
+                        <button type="button" class="view-pass-btn" onclick="togglePasswordVisibility('login-pass', this)" style="position: absolute; right: 10px; background: none; border: none; color: #888; cursor: pointer; padding: 4px; display: flex; align-items: center; justify-content: center; transition: color 0.2s;" title="View Password" aria-label="Toggle Password Visibility">
+                            <svg class="eye-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                                <circle cx="12" cy="12" r="3"></circle>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary w-100" id="btn-login-submit" style="padding: 0.8rem; font-size: 0.9rem; margin-top:0.3rem;">AUTHENTICATE</button>
+
+                <div class="switch-account-row" id="switch-account-row" style="display:none;">
+                    Need Trainer / Admin login or a new profile?
+                    <button type="button" class="switch-account-link" onclick="resetProfileLockView()">Switch Account / Create New</button>
+                </div>
+            </form>
+
+            <!-- Signup Form -->
+            <form id="form-signup" class="auth-form" onsubmit="handleSignup(event)">
+                <div class="input-group">
+                    <label>Select Account Role</label>
+                    <select id="reg-role" onchange="togglePlanFieldVisibility()">
+                        <option value="client" selected>Client / Gym Member</option>
+                        <option value="trainer">Certified Trainer</option>
+                        <option value="admin">System Administrator</option>
+                    </select>
+                </div>
+                <div class="input-group" id="reg-plan-group">
+                    <label>Select Membership Plan (Locked to Profile)</label>
+                    <select id="reg-plan">
+                        <option value="basic">BASIC PLAN — ₹1,499 / mo (5 Live Sessions)</option>
+                        <option value="pro" selected>PRO PLAN — ₹3,999 / mo (15 Sessions + AI Form Check)</option>
+                        <option value="elite">ELITE PLAN — ₹8,999 / mo (Unlimited + Nutrition Engine)</option>
+                    </select>
+                </div>
+                <div class="input-group">
+                    <label>Full Name</label>
+                    <input type="text" id="reg-name" required placeholder="Rahul Sharma">
+                </div>
+                <div class="input-group">
+                    <label>Email Address</label>
+                    <input type="email" id="reg-email" required placeholder="you@flexifit.com">
+                </div>
+                <div class="input-group">
+                    <label>Password</label>
+                    <div style="position: relative; display: flex; align-items: center;">
+                        <input type="password" id="reg-pass" required placeholder="••••••••" style="padding-right: 42px;">
+                        <button type="button" class="view-pass-btn" onclick="togglePasswordVisibility('reg-pass', this)" style="position: absolute; right: 10px; background: none; border: none; color: #888; cursor: pointer; padding: 4px; display: flex; align-items: center; justify-content: center; transition: color 0.2s;" title="View Password" aria-label="Toggle Password Visibility">
+                            <svg class="eye-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                                <circle cx="12" cy="12" r="3"></circle>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary w-100" style="padding: 0.8rem; font-size: 0.9rem; margin-top:0.3rem;">CREATE PROFILE</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        function switchTab(target, btnEl) {
+            document.querySelectorAll('.auth-tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.auth-form').forEach(f => f.classList.remove('active'));
+
+            const activeBtn = btnEl || document.getElementById('tab-btn-' + target);
+            if (activeBtn) activeBtn.classList.add('active');
+            const formEl = document.getElementById('form-' + target);
+            if (formEl) formEl.classList.add('active');
+        }
+
+        function togglePlanFieldVisibility() {
+            const role = document.getElementById('reg-role').value;
+            const planGroup = document.getElementById('reg-plan-group');
+            if (planGroup) {
+                planGroup.style.display = role === 'client' ? 'block' : 'none';
+            }
+        }
+
+        function applyCreatedProfileLockUI(profile) {
+            if (!profile || !profile.name) return;
+
+            const banner = document.getElementById('locked-profile-banner');
+            const credBox = document.getElementById('credentials-box');
+            const switchBar = document.getElementById('auth-switch-bar');
+            const switchRow = document.getElementById('switch-account-row');
+            const emailInput = document.getElementById('login-email');
+            const emailLabel = document.getElementById('login-email-label');
+            const passInput = document.getElementById('login-pass');
+            const loginBtn = document.getElementById('btn-login-submit');
+            const subtitle = document.getElementById('splash-subtitle');
+
+            document.getElementById('locked-avatar').innerText = FlexiDB.getInitials(profile.name);
+            document.getElementById('locked-name').innerText = profile.name;
+            document.getElementById('locked-email').innerText = profile.email;
+
+            const pill = document.getElementById('locked-plan-pill');
+            const note = document.getElementById('locked-note');
+            if (profile.role === 'client') {
+                const planKey = FlexiDB.normalizePlanKey(profile.plan);
+                pill.innerText = planKey.toUpperCase() + ' PLAN ONLY';
+                note.innerText = `Profile "${profile.name}" is locked to the ${planKey.toUpperCase()} Plan. Other plans cannot be accessed.`;
+            } else {
+                pill.innerText = profile.role.toUpperCase() + ' PROFILE';
+                note.innerText = `Profile "${profile.name}" ready. Enter your password to enter your ${profile.role} portal.`;
+            }
+
+            if (banner) banner.classList.add('active');
+            if (credBox) credBox.style.display = 'none';
+            if (switchBar) switchBar.style.display = 'none';
+            if (switchRow) switchRow.style.display = 'block';
+
+            if (emailInput) {
+                emailInput.value = profile.email;
+                emailInput.readOnly = true;
+                emailInput.style.opacity = '0.8';
+            }
+            if (emailLabel) emailLabel.innerText = `Profile Account (${profile.name})`;
+            if (passInput) passInput.value = '';
+            if (loginBtn) loginBtn.innerText = `AUTHENTICATE AS ${profile.name.toUpperCase()}`;
+            if (subtitle) subtitle.innerText = `Welcome, ${profile.name}. Sign in to continue.`;
+
+            switchTab('login', document.getElementById('tab-btn-login'));
+        }
+
+        function resetProfileLockView() {
+            FlexiDB.clearCreatedProfileLock();
+            const banner = document.getElementById('locked-profile-banner');
+            const credBox = document.getElementById('credentials-box');
+            const switchBar = document.getElementById('auth-switch-bar');
+            const switchRow = document.getElementById('switch-account-row');
+            const emailInput = document.getElementById('login-email');
+            const emailLabel = document.getElementById('login-email-label');
+            const loginBtn = document.getElementById('btn-login-submit');
+            const subtitle = document.getElementById('splash-subtitle');
+
+            if (banner) banner.classList.remove('active');
+            if (credBox) credBox.style.display = 'block';
+            if (switchBar) switchBar.style.display = 'flex';
+            if (switchRow) switchRow.style.display = 'none';
+            if (emailInput) {
+                emailInput.value = '';
+                emailInput.readOnly = false;
+                emailInput.style.opacity = '1';
+            }
+            if (emailLabel) emailLabel.innerText = 'Email Address or Role (trainer / admin)';
+            if (loginBtn) loginBtn.innerText = 'AUTHENTICATE';
+            if (subtitle) subtitle.innerText = 'Pick up exactly where you left off.';
+            switchTab('login', document.getElementById('tab-btn-login'));
+        }
+
+        function autoFill(email, pass) {
+            const emailInput = document.getElementById('login-email');
+            emailInput.readOnly = false;
+            emailInput.style.opacity = '1';
+            emailInput.value = email;
+            document.getElementById('login-pass').value = pass;
+        }
+
+        function handleLogin(e) {
+            e.preventDefault();
+            const email = document.getElementById('login-email').value.trim();
+            const pass = document.getElementById('login-pass').value.trim();
+
+            const res = FlexiDB.loginUser(email, pass);
+            if (res.success) {
+                if (res.user.role === 'admin') {
+                    window.location.href = 'admin_dashboard.html';
+                } else if (res.user.role === 'trainer') {
+                    window.location.href = 'trainer_dashboard.html';
+                } else {
+                    const p = FlexiDB.normalizePlanKey(res.user.plan);
+                    window.location.href = `dashboard.html?plan=${p}`;
+                }
+            } else {
+                alert('Login Error: ' + res.error);
+            }
+        }
+
+        function handleSignup(e) {
+            e.preventDefault();
+            const role = document.getElementById('reg-role').value;
+            const plan = document.getElementById('reg-plan').value;
+            const name = document.getElementById('reg-name').value.trim();
+            const email = document.getElementById('reg-email').value.trim();
+            const pass = document.getElementById('reg-pass').value.trim();
+
+            const res = FlexiDB.registerUser(role, name, email, pass, plan, false);
+            if (res.success) {
+                // Switch straight to locked single-profile Login view with the created name & plan
+                applyCreatedProfileLockUI({
+                    id: res.user.id,
+                    name: res.user.name,
+                    email: res.user.email,
+                    role: res.user.role,
+                    plan: res.user.plan,
+                    planLocked: res.user.planLocked
+                });
+                const passEl = document.getElementById('login-pass');
+                if (passEl) passEl.focus();
+            } else {
+                alert('Signup Error: ' + res.error);
+            }
+        }
+
+        function togglePasswordVisibility(inputId, btn) {
+            const input = document.getElementById(inputId);
+            if (!input) return;
+            const isPass = input.type === 'password';
+            input.type = isPass ? 'text' : 'password';
+            btn.style.color = isPass ? 'var(--theme-yellow)' : '#888';
+            btn.title = isPass ? 'Hide Password' : 'View Password';
+            btn.innerHTML = isPass ? `
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
+                    <line x1="1" y1="1" x2="23" y2="23"></line>
+                </svg>
+            ` : `
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                    <circle cx="12" cy="12" r="3"></circle>
+                </svg>
+            `;
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const params = new URLSearchParams(window.location.search);
+            const urlPlan = params.get('plan');
+            if (urlPlan && ['basic', 'pro', 'elite'].includes(urlPlan.toLowerCase())) {
+                const planSelect = document.getElementById('reg-plan');
+                if (planSelect) planSelect.value = urlPlan.toLowerCase();
+            }
+
+            togglePlanFieldVisibility();
+
+            // If user already created a profile, show only the Login screen locked to that name & plan
+            const createdProfile = FlexiDB.getCreatedProfileLock();
+            if (createdProfile) {
+                applyCreatedProfileLockUI(createdProfile);
+            }
+        });
+    </script>
+</body>
+</html>

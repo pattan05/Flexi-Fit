@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Marketplace | FlexiFit Coach Discovery</title>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    /* Specific Marketplace additions */
+    body { padding-top: 100px; }
+    .marketplace-header { text-align: center; margin-bottom: 3rem; }
+    
+    .filters-bar { display: flex; justify-content: center; gap: 1rem; margin-bottom: 4rem; flex-wrap: wrap;}
+    .filter-btn { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); padding: 0.8rem 2rem; border-radius: 30px; color: #fff; cursor: pointer; transition: 0.3s; }
+    .filter-btn:hover, .filter-btn.active { background: rgba(0, 230, 118, 0.15); border-color: var(--accent-primary); color: var(--accent-primary); box-shadow: 0 0 15px rgba(0,230,118,0.2); }
+    
+    .trainer-card { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 2.5rem; }
+    .trainer-stats { width: 100%; display: flex; justify-content: space-between; margin: 1.5rem 0; font-size: 0.9rem; color: #ccc;}
+    .stat-item { display: flex; flex-direction: column; align-items: center;}
+    .stat-val { color: var(--accent-primary); font-weight: bold; font-size: 1.2rem;}
+  </style>
+</head>
+<body>
+
+  <header class="navbar scrolled">
+    <div class="container nav-content">
+      <div class="logo">Flexi<span>Fit</span></div>
+      <nav class="nav-links">
+        <a href="index.html">Home</a>
+        <a href="marketplace.html" style="color:#fff; border-bottom:2px solid var(--accent-primary);">Marketplace</a>
+        <a href="booking.html">Booking</a>
+        <a href="dashboard.html">Dashboard</a>
+      </nav>
+      <a href="index.html#pricing" class="btn btn-primary pulse-btn">Start Free Trial</a>
+    </div>
+  </header>
+
+  <div class="mesh-bg">
+    <div class="blob blob-1"></div><div class="blob blob-2"></div><div class="blob blob-3"></div><div class="blob blob-4"></div>
+  </div>
+
+  <main class="container" style="position:relative; z-index:10; min-height: 80vh;">
+    
+    <div class="marketplace-header fade-up">
+      <h1 class="text-gradient" style="font-size:4rem; margin-bottom:1rem;">Trainer Discovery</h1>
+      <p style="color:#ccc; font-size: 1.2rem;">Our proprietary AI recommends these elite coaches based on generalized input.</p>
+    </div>
+
+    <div class="filters-bar fade-up delay-1">
+      <button class="filter-btn active">All specialities</button>
+      <button class="filter-btn">Weight Loss</button>
+      <button class="filter-btn">Muscle Gain</button>
+      <button class="filter-btn">Yoga & Balance</button>
+      <button class="filter-btn">Top Rated ⭐</button>
+    </div>
+
+    <div class="grid grid-3">
+        
+        <!-- Marketplace Card 1 -->
+        <div class="trainer-card fade-up tilt-element glass-panel">
+          <div class="trainer-image-wrapper" style="height:180px; display:flex; align-items:center; justify-content:center; background:#141414;">
+             <div style="width:72px; height:72px; min-width:72px; border-radius:50%; background:var(--theme-yellow); display:flex; align-items:center; justify-content:center; color:#000; font-weight:900; font-size:2rem; letter-spacing:-1px;">KT</div>
+             <div class="trainer-badge">Strength</div>
+          </div>
+          <div class="trainer-info">
+            <h3 style="font-size:1.8rem; margin:0.5rem 0;">Kaelen "Titan"</h3>
+            <p style="opacity:0.8;">Specializes in intense muscle gain and power.</p>
+          </div>
+          <div class="trainer-stats">
+             <div class="stat-item"><span class="stat-val">4.9⭐</span><span>Rating</span></div>
+             <div class="stat-item"><span class="stat-val">5y</span><span>Exp</span></div>
+             <div class="stat-item"><span class="stat-val">₹900</span><span>/hr</span></div>
+          </div>
+          <a href="booking.html" class="btn btn-secondary w-100">Schedule Session</a>
+        </div>
+
+        <!-- Marketplace Card 2 -->
+        <div class="trainer-card fade-up delay-1 tilt-element glass-panel-heavy">
+          <div class="trainer-image-wrapper" style="height:180px; display:flex; align-items:center; justify-content:center; background:#141414;">
+             <div style="width:72px; height:72px; min-width:72px; border-radius:50%; background:var(--theme-yellow); display:flex; align-items:center; justify-content:center; color:#000; font-weight:900; font-size:2rem; letter-spacing:-1px;">NP</div>
+             <div class="trainer-badge">HIIT & Cardio</div>
+          </div>
+          <div class="trainer-info">
+            <h3 style="font-size:1.8rem; margin:0.5rem 0;">Nova "Pulse"</h3>
+            <p style="opacity:0.8;">Fat loss and high-cardio endurance coaching.</p>
+          </div>
+          <div class="trainer-stats">
+             <div class="stat-item"><span class="stat-val">5.0⭐</span><span>Rating</span></div>
+             <div class="stat-item"><span class="stat-val">7y</span><span>Exp</span></div>
+             <div class="stat-item"><span class="stat-val">₹1200</span><span>/hr</span></div>
+          </div>
+          <a href="booking.html" class="btn btn-primary pulse-btn w-100">Schedule Session</a>
+        </div>
+
+        <!-- Marketplace Card 3 -->
+        <div class="trainer-card fade-up delay-2 tilt-element glass-panel">
+          <div class="trainer-image-wrapper" style="height:180px; display:flex; align-items:center; justify-content:center; background:#141414;">
+             <div style="width:72px; height:72px; min-width:72px; border-radius:50%; background:var(--theme-yellow); display:flex; align-items:center; justify-content:center; color:#000; font-weight:900; font-size:2rem; letter-spacing:-1px;">LZ</div>
+             <div class="trainer-badge">Wellness</div>
+          </div>
+          <div class="trainer-info">
+            <h3 style="font-size:1.8rem; margin:0.5rem 0;">Lyra "Zenith"</h3>
+            <p style="opacity:0.8;">Yoga, mobility routines, and overall wellness.</p>
+          </div>
+          <div class="trainer-stats">
+             <div class="stat-item"><span class="stat-val">4.8⭐</span><span>Rating</span></div>
+             <div class="stat-item"><span class="stat-val">3y</span><span>Exp</span></div>
+             <div class="stat-item"><span class="stat-val">₹700</span><span>/hr</span></div>
+          </div>
+          <a href="booking.html" class="btn btn-secondary w-100">Schedule Session</a>
+        </div>
+
+    </div>
+  </main>
+  <script src="script.js"></script>
+</body>
+</html>
